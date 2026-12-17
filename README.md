@@ -2,6 +2,8 @@
 
 Flight fare comparison and full trip planning web application with an interactive 3D WebGL globe, built with React, TypeScript, and Three.js. Supports Arabic (RTL) and English (LTR) layouts out of the box.
 
+Live demo: [ziivy12.github.io/ofoq](https://ziivy12.github.io/ofoq/)
+
 > منصة ويب لمقارنة أسعار تذاكر الطيران وتخطيط الرحلات اليومية من أ إلى ي مع كرة أرضية تفاعلية ثلاثية الأبعاد، ودعم كامل للغتين العربية والإنجليزية.
 
 ## Overview
