@@ -51,7 +51,7 @@ function chooseRelevantAirlines(originCode: string, destCode: string, distanceKm
     if (airline.hubs.includes(originCode)) relevance += 6;
     if (airline.hubs.includes(destCode)) relevance += 5;
     if (airline.isLowCost && distanceKm > 4600) relevance -= 4;
-    if (['EK', 'QR', 'TK', 'SV', 'EY'].includes(airline.code)) relevance += 2.5;
+    if (['WY', 'EK', 'QR', 'TK', 'SV', 'EY'].includes(airline.code)) relevance += 2.5;
     return { airline, relevance };
   })
     .filter((x) => x.relevance > 0)
@@ -150,7 +150,7 @@ export function searchFlights(params: SearchParams): {
   );
   const rng = makeRng(seedBase);
 
-  const layoverHubs = ['DXB', 'DOH', 'IST', 'RUH', 'CAI'].filter(
+  const layoverHubs = ['MCT', 'DXB', 'DOH', 'IST', 'RUH', 'CAI'].filter(
     (h) => h !== origin.code && h !== dest.code
   );
 

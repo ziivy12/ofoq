@@ -2,18 +2,21 @@ import type { CurrencyCode, Language } from '../types/travel';
 
 export const CURRENCY_RATES: Record<
   CurrencyCode,
-  { rateFromSar: number; symbolAr: string; symbolEn: string; nameAr: string; nameEn: string }
+  { rateFromSar: number; symbolAr: string; symbolEn: string; nameAr: string; nameEn: string; decimals: number }
 > = {
-  SAR: { rateFromSar: 1, symbolAr: 'ر.س', symbolEn: 'SAR', nameAr: 'ريال سعودي', nameEn: 'Saudi Riyal' },
-  AED: { rateFromSar: 0.98, symbolAr: 'د.إ', symbolEn: 'AED', nameAr: 'درهم إماراتي', nameEn: 'UAE Dirham' },
-  USD: { rateFromSar: 0.2666, symbolAr: '$', symbolEn: '$', nameAr: 'دولار أمريكي', nameEn: 'US Dollar' },
-  EUR: { rateFromSar: 0.246, symbolAr: '€', symbolEn: '€', nameAr: 'يورو أوروبي', nameEn: 'Euro' },
-  KWD: { rateFromSar: 0.082, symbolAr: 'د.ك', symbolEn: 'KWD', nameAr: 'دينار كويتي', nameEn: 'Kuwaiti Dinar' },
+  OMR: { rateFromSar: 0.10267, symbolAr: 'ر.ع', symbolEn: 'OMR', nameAr: 'ريال عماني', nameEn: 'Omani Rial', decimals: 0 },
+  SAR: { rateFromSar: 1, symbolAr: 'ر.س', symbolEn: 'SAR', nameAr: 'ريال سعودي', nameEn: 'Saudi Riyal', decimals: 0 },
+  AED: { rateFromSar: 0.98, symbolAr: 'د.إ', symbolEn: 'AED', nameAr: 'درهم إماراتي', nameEn: 'UAE Dirham', decimals: 0 },
+  KWD: { rateFromSar: 0.082, symbolAr: 'د.ك', symbolEn: 'KWD', nameAr: 'دينار كويتي', nameEn: 'Kuwaiti Dinar', decimals: 0 },
+  USD: { rateFromSar: 0.2666, symbolAr: '$', symbolEn: '$', nameAr: 'دولار أمريكي', nameEn: 'US Dollar', decimals: 0 },
+  EUR: { rateFromSar: 0.246, symbolAr: '€', symbolEn: '€', nameAr: 'يورو أوروبي', nameEn: 'Euro', decimals: 0 },
 };
 
 export function convertFromSar(amountSar: number, currency: CurrencyCode): number {
   const raw = amountSar * CURRENCY_RATES[currency].rateFromSar;
-  if (currency === 'KWD') return Math.round(raw);
+  if (currency === 'OMR' && raw < 30) {
+    return Math.round(raw * 2) / 2;
+  }
   return Math.round(raw);
 }
 
@@ -23,7 +26,9 @@ export function formatMoney(
   lang: Language
 ): string {
   const val = convertFromSar(amountSar, currency);
-  const formatted = val.toLocaleString('en-US');
+  const formatted = Number.isInteger(val)
+    ? val.toLocaleString('en-US')
+    : val.toLocaleString('en-US', { minimumFractionDigits: 1, maximumFractionDigits: 1 });
   const meta = CURRENCY_RATES[currency];
   if (currency === 'USD' || currency === 'EUR') {
     return `${meta.symbolEn}${formatted}`;

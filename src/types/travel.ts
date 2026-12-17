@@ -1,6 +1,6 @@
 export type Language = 'ar' | 'en';
 
-export type CurrencyCode = 'SAR' | 'AED' | 'USD' | 'EUR' | 'KWD';
+export type CurrencyCode = 'OMR' | 'SAR' | 'AED' | 'KWD' | 'USD' | 'EUR';
 
 export type CabinClass = 'economy' | 'premium' | 'business' | 'first';
 
