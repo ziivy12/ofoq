@@ -11,10 +11,10 @@ Live demo: [ziivy12.github.io/ofoq](https://ziivy12.github.io/ofoq/)
 Ofoq combines meta-search flight comparison with a day-by-day trip planner in a single workspace:
 
 - **Interactive 3D Globe**: Built directly with Three.js using `world-atlas` TopoJSON vector coastlines rendered to an offscreen canvas texture, paired with a custom GLSL Fresnel atmospheric shader, great-circle flight arcs, an animated 3D aircraft mesh, and raycasted airport markers with projected 2D price pins.
-- **Flight Fare Comparison**: Search round-trip and one-way routes across 18 destinations, compare quotes across multiple booking providers, inspect a 15-day flexible fare chart, filter by stops, airline, baggage, and max fare, and preview flights on a 3D-tilted boarding pass card.
+- **Flight Fare Comparison**: Search round-trip and one-way routes across 20 destinations (including Muscat and Salalah hubs), compare quotes across multiple booking providers, inspect a 15-day flexible fare chart, filter by stops, airline, baggage, and max fare, and preview flights on a 3D-tilted boarding pass card.
 - **End-to-End Trip Planner**: Generate and customize multi-day itineraries linked directly to a selected flight, switch hotel tiers with live budget recalculation, review airport transfer, transit, eSIM, visa, and local phrase notes, manage a destination-aware packing checklist, and export/print or copy a trip summary.
 - **3D Budget Explorer**: Filter reachable destinations by round-trip ticket budget and region directly against the 3D globe.
-- **Persistence & Localization**: Saves trip plans and price alerts in `localStorage`, supports 5 currencies (`SAR`, `AED`, `USD`, `EUR`, `KWD`), and switches cleanly between Arabic (`dir="rtl"`) and English (`dir="ltr"`).
+- **Persistence & Localization**: Saves trip plans and price alerts in `localStorage`, defaults to Omani Rial (`OMR`) alongside 5 additional currencies (`SAR`, `AED`, `KWD`, `USD`, `EUR`), and switches cleanly between Arabic (`dir="rtl"`) and English (`dir="ltr"`).
 
 ## Project Structure
 

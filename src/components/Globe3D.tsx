@@ -1,7 +1,9 @@
-import React, { useEffect, useMemo, useRef, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { Crosshair, Minus, Pause, Play, Plus } from 'lucide-react';
 import * as THREE from 'three';
+import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
 import { feature } from 'topojson-client';
-import type { Topology, GeometryCollection } from 'topojson-specification';
+import type { GeometryCollection, Topology } from 'topojson-specification';
 import countriesAtlas from 'world-atlas/countries-110m.json';
 import { AIRPORTS, AIRPORT_MAP } from '../data/airports';
 import type { CurrencyCode, Language } from '../types/travel';
@@ -28,7 +30,6 @@ interface ScreenLabel {
   city: string;
   x: number;
   y: number;
-  visible: boolean;
   isOrigin: boolean;
   isDest: boolean;
   priceSar?: number;
@@ -36,6 +37,8 @@ interface ScreenLabel {
 }
 
 const GLOBE_RADIUS = 2.05;
+const MIN_CAM_DIST = 3.55;
+const MAX_CAM_DIST = 6.9;
 
 function latLngToVector3(lat: number, lng: number, radius = GLOBE_RADIUS): THREE.Vector3 {
   const phi = (90 - lat) * (Math.PI / 180);
@@ -46,14 +49,16 @@ function latLngToVector3(lat: number, lng: number, radius = GLOBE_RADIUS): THREE
   return new THREE.Vector3(x, y, z);
 }
 
-// Compute globe rotation euler so that a given lat/lng faces directly toward the +Z camera
-function targetRotationForLatLng(lat: number, lng: number): { rotX: number; rotY: number } {
-  const radLat = (lat * Math.PI) / 180;
-  // On Three.js SphereGeometry with our latLngToVector3 formula:
-  // A point at (lat=0, lng) sits at angle theta = (lng+180) deg; to bring it to +Z (0,0,R):
-  const rotY = -((lng + 90) * Math.PI) / 180;
-  const rotX = Math.max(-0.85, Math.min(0.85, radLat * 0.78));
-  return { rotX, rotY };
+function routeMidpointDirection(originCode: string, destCode: string): THREE.Vector3 {
+  const o = AIRPORT_MAP[originCode] ?? AIRPORTS[0];
+  const d = AIRPORT_MAP[destCode] ?? AIRPORTS[5];
+  const oVec = latLngToVector3(o.lat, o.lng, 1);
+  const dVec = latLngToVector3(d.lat, d.lng, 1);
+  const mid = oVec.add(dVec);
+  if (mid.lengthSq() < 0.001) {
+    return latLngToVector3(o.lat, o.lng, 1).normalize();
+  }
+  return mid.normalize();
 }
 
 function buildEarthTexture(): THREE.CanvasTexture {
@@ -64,16 +69,16 @@ function buildEarthTexture(): THREE.CanvasTexture {
   canvas.height = height;
   const ctx = canvas.getContext('2d')!;
 
-  // Deep ocean gradient
+  // Deep midnight sapphire ocean
   const oceanGrad = ctx.createLinearGradient(0, 0, 0, height);
-  oceanGrad.addColorStop(0, '#040d21');
-  oceanGrad.addColorStop(0.5, '#071733');
-  oceanGrad.addColorStop(1, '#040b1b');
+  oceanGrad.addColorStop(0, '#04091b');
+  oceanGrad.addColorStop(0.5, '#081533');
+  oceanGrad.addColorStop(1, '#04091a');
   ctx.fillStyle = oceanGrad;
   ctx.fillRect(0, 0, width, height);
 
-  // Subtle holographic aviation lat/lng grid
-  ctx.strokeStyle = 'rgba(56, 189, 248, 0.08)';
+  // Subtle cobalt navigation grid
+  ctx.strokeStyle = 'rgba(96, 165, 250, 0.075)';
   ctx.lineWidth = 1;
   for (let lat = -75; lat <= 75; lat += 15) {
     const y = ((90 - lat) / 180) * height;
@@ -90,7 +95,7 @@ function buildEarthTexture(): THREE.CanvasTexture {
     ctx.stroke();
   }
 
-  // Decode real world geography from world-atlas TopoJSON
+  // Decode TopoJSON landmasses
   const topo = countriesAtlas as unknown as Topology<{ countries: GeometryCollection }>;
   const geo = feature(topo, topo.objects.countries);
 
@@ -105,15 +110,15 @@ function buildEarthTexture(): THREE.CanvasTexture {
     ctx.closePath();
   };
 
-  // Fill landmasses with sleek dark-emerald slate topography
+  // Royal indigo-slate continents with champagne-gold coastal trim
   const landGrad = ctx.createLinearGradient(0, 0, width, height);
-  landGrad.addColorStop(0, '#0f2b3f');
-  landGrad.addColorStop(0.5, '#133a4c');
-  landGrad.addColorStop(1, '#0c2738');
+  landGrad.addColorStop(0, '#142144');
+  landGrad.addColorStop(0.5, '#1b2c59');
+  landGrad.addColorStop(1, '#121d3b');
 
   ctx.fillStyle = landGrad;
-  ctx.strokeStyle = 'rgba(52, 211, 153, 0.42)';
-  ctx.lineWidth = 1.4;
+  ctx.strokeStyle = 'rgba(251, 191, 36, 0.36)';
+  ctx.lineWidth = 1.3;
 
   geo.features.forEach((f) => {
     const geom = f.geometry;
@@ -127,12 +132,12 @@ function buildEarthTexture(): THREE.CanvasTexture {
     ctx.stroke();
   });
 
-  // Render glowing golden city lights at our airport hubs + major world cities
+  // Warm city light clusters
   const cityHubs: Array<[number, number, number]> = [
-    ...AIRPORTS.map((a): [number, number, number] => [a.lat, a.lng, 1.35]),
+    ...AIRPORTS.map((a): [number, number, number] => [a.lat, a.lng, 1.3]),
     [35.7, 51.4, 0.8],
     [28.6, 77.2, 1.0],
-    [31.2, 121.5, 1.1],
+    [31.2, 121.5, 1.05],
     [37.56, 126.97, 1.0],
     [52.52, 13.4, 0.9],
     [40.41, -3.7, 0.9],
@@ -141,7 +146,6 @@ function buildEarthTexture(): THREE.CanvasTexture {
     [22.3, 114.2, 1.0],
     [29.37, 47.98, 1.0],
     [26.22, 50.58, 0.9],
-    [23.58, 58.4, 0.9],
     [33.89, 35.5, 0.85],
     [31.95, 35.91, 0.85],
     [33.57, -7.59, 0.85],
@@ -150,11 +154,11 @@ function buildEarthTexture(): THREE.CanvasTexture {
   cityHubs.forEach(([lat, lng, intensity]) => {
     const x = ((lng + 180) / 360) * width;
     const y = ((90 - lat) / 180) * height;
-    const r = 16 * intensity;
+    const r = 15 * intensity;
     const glow = ctx.createRadialGradient(x, y, 0.5, x, y, r);
-    glow.addColorStop(0, 'rgba(254, 240, 138, 0.95)');
-    glow.addColorStop(0.35, 'rgba(52, 211, 153, 0.45)');
-    glow.addColorStop(1, 'rgba(16, 185, 129, 0)');
+    glow.addColorStop(0, 'rgba(254, 243, 199, 0.95)');
+    glow.addColorStop(0.38, 'rgba(245, 158, 11, 0.45)');
+    glow.addColorStop(1, 'rgba(59, 130, 246, 0)');
     ctx.fillStyle = glow;
     ctx.beginPath();
     ctx.arc(x, y, r, 0, Math.PI * 2);
@@ -172,44 +176,38 @@ function buildAirplaneMesh(): THREE.Group {
 
   const bodyMat = new THREE.MeshStandardMaterial({
     color: 0xffffff,
-    emissive: 0x34d399,
-    emissiveIntensity: 0.55,
-    roughness: 0.25,
-    metalness: 0.6,
+    emissive: 0xfde68a,
+    emissiveIntensity: 0.5,
+    roughness: 0.2,
+    metalness: 0.65,
   });
 
   const accentMat = new THREE.MeshStandardMaterial({
-    color: 0x38bdf8,
-    emissive: 0x0ea5e9,
-    emissiveIntensity: 0.85,
-    roughness: 0.2,
+    color: 0xf59e0b,
+    emissive: 0xd97706,
+    emissiveIntensity: 0.75,
+    roughness: 0.25,
   });
 
-  // Fuselage aligned along +Z (forward)
   const fuselage = new THREE.Mesh(new THREE.ConeGeometry(0.022, 0.16, 8), bodyMat);
   fuselage.rotation.x = Math.PI / 2;
   plane.add(fuselage);
 
-  // Swept main wings
-  const wingGeo = new THREE.BoxGeometry(0.165, 0.006, 0.036);
-  const wings = new THREE.Mesh(wingGeo, accentMat);
+  const wings = new THREE.Mesh(new THREE.BoxGeometry(0.165, 0.006, 0.036), accentMat);
   wings.position.set(0, 0, -0.005);
   plane.add(wings);
 
-  // Tail horizontal stabilizer
   const tailWing = new THREE.Mesh(new THREE.BoxGeometry(0.068, 0.005, 0.022), accentMat);
   tailWing.position.set(0, 0.004, -0.062);
   plane.add(tailWing);
 
-  // Tail vertical fin
   const tailFin = new THREE.Mesh(new THREE.BoxGeometry(0.005, 0.036, 0.028), accentMat);
   tailFin.position.set(0, 0.018, -0.062);
   plane.add(tailFin);
 
-  // Glowing navigation beacon on nose/belly
   const beacon = new THREE.Mesh(
     new THREE.SphereGeometry(0.015, 8, 8),
-    new THREE.MeshBasicMaterial({ color: 0xfef08a })
+    new THREE.MeshBasicMaterial({ color: 0xfffbeb })
   );
   beacon.position.set(0, 0, 0.04);
   plane.add(beacon);
@@ -219,7 +217,7 @@ function buildAirplaneMesh(): THREE.Group {
 
 function buildFlightArcCurve(from: THREE.Vector3, to: THREE.Vector3): THREE.CubicBezierCurve3 {
   const distance = from.distanceTo(to);
-  const arcAltitude = GLOBE_RADIUS + Math.min(1.15, Math.max(0.24, distance * 0.34));
+  const arcAltitude = GLOBE_RADIUS + Math.min(1.12, Math.max(0.24, distance * 0.34));
   const mid1 = from.clone().lerp(to, 0.28).normalize().multiplyScalar(arcAltitude);
   const mid2 = from.clone().lerp(to, 0.72).normalize().multiplyScalar(arcAltitude);
   return new THREE.CubicBezierCurve3(from, mid1, mid2, to);
@@ -240,8 +238,8 @@ export const Globe3D: React.FC<Globe3DProps> = ({
   const [labels, setLabels] = useState<ScreenLabel[]>([]);
   const [hoveredCode, setHoveredCode] = useState<string | null>(null);
   const [webglError, setWebglError] = useState(false);
+  const [autoSpin, setAutoSpin] = useState(true);
 
-  // Keep fresh props in refs for the 60fps animation loop (synced inside effect)
   const propsRef = useRef({
     originCode,
     destinationCode,
@@ -252,18 +250,47 @@ export const Globe3D: React.FC<Globe3DProps> = ({
     onSelectDestination,
   });
 
-  // Trigger camera refocus when route changes
-  const targetRotRef = useRef<{ rotX: number; rotY: number } | null>(null);
+  const targetCamDirRef = useRef<THREE.Vector3 | null>(null);
+  const targetZoomDistRef = useRef<number>(mode === 'explorer' ? 5.65 : 5.35);
   const rebuildArcsRef = useRef<(() => void) | null>(null);
+  const controlsRef = useRef<OrbitControls | null>(null);
+  const autoSpinRef = useRef(true);
 
   const routeStats = useMemo(() => {
     const o = AIRPORT_MAP[originCode] ?? AIRPORTS[0];
-    const d = AIRPORT_MAP[destinationCode] ?? AIRPORTS[4];
+    const d = AIRPORT_MAP[destinationCode] ?? AIRPORTS[5];
     const km = haversineKm(o.lat, o.lng, d.lat, d.lng);
     const estHours = (km / 815 + 0.55).toFixed(1);
     return { o, d, km, estHours };
   }, [originCode, destinationCode]);
 
+  const handleRecenter = useCallback(() => {
+    targetCamDirRef.current = routeMidpointDirection(
+      propsRef.current.originCode,
+      propsRef.current.destinationCode
+    );
+    targetZoomDistRef.current = mode === 'explorer' ? 5.65 : 5.35;
+  }, [mode]);
+
+  const handleZoom = useCallback((delta: number) => {
+    targetZoomDistRef.current = Math.max(
+      MIN_CAM_DIST,
+      Math.min(MAX_CAM_DIST, targetZoomDistRef.current + delta)
+    );
+  }, []);
+
+  const toggleAutoSpin = useCallback(() => {
+    setAutoSpin((prev) => {
+      const next = !prev;
+      autoSpinRef.current = next;
+      if (controlsRef.current) {
+        controlsRef.current.autoRotate = next;
+      }
+      return next;
+    });
+  }, []);
+
+  // Fly smoothly to the new route midpoint whenever origin or destination changes
   useEffect(() => {
     propsRef.current = {
       originCode,
@@ -274,15 +301,7 @@ export const Globe3D: React.FC<Globe3DProps> = ({
       mode,
       onSelectDestination,
     };
-    const o = AIRPORT_MAP[originCode] ?? AIRPORTS[0];
-    const d = AIRPORT_MAP[destinationCode] ?? AIRPORTS[4];
-    const midLat = (o.lat + d.lat) / 2;
-    // Handle antimeridian wrap smoothly
-    let dLng = d.lng - o.lng;
-    if (dLng > 180) dLng -= 360;
-    if (dLng < -180) dLng += 360;
-    const midLng = o.lng + dLng / 2;
-    targetRotRef.current = targetRotationForLatLng(midLat, midLng);
+    targetCamDirRef.current = routeMidpointDirection(originCode, destinationCode);
     rebuildArcsRef.current?.();
   }, [originCode, destinationCode, maxBudgetSar, explorePrices, lang, mode, onSelectDestination]);
 
@@ -307,30 +326,71 @@ export const Globe3D: React.FC<Globe3DProps> = ({
     container.appendChild(renderer.domElement);
 
     const scene = new THREE.Scene();
+    const initialDist = mode === 'explorer' ? 5.65 : 5.35;
+    targetZoomDistRef.current = initialDist;
 
     const camera = new THREE.PerspectiveCamera(
-      42,
+      40,
       container.clientWidth / Math.max(1, container.clientHeight),
       0.1,
       100
     );
-    camera.position.set(0, 0.25, mode === 'explorer' ? 5.6 : 5.35);
+
+    const initialDir = routeMidpointDirection(
+      propsRef.current.originCode,
+      propsRef.current.destinationCode
+    );
+    camera.position.copy(initialDir.clone().multiplyScalar(initialDist));
     camera.lookAt(0, 0, 0);
 
-    // Lighting
-    scene.add(new THREE.AmbientLight(0xdbeafe, 1.35));
-    const dirLight = new THREE.DirectionalLight(0x99f6e4, 1.8);
-    dirLight.position.set(5, 4, 6);
-    scene.add(dirLight);
-    const rimLight = new THREE.DirectionalLight(0x38bdf8, 1.1);
-    rimLight.position.set(-6, -2, -4);
+    // Smooth OrbitControls for natural trackball-like camera orbiting
+    const controls = new OrbitControls(camera, renderer.domElement);
+    controls.enableDamping = true;
+    controls.dampingFactor = 0.065;
+    controls.rotateSpeed = 0.6;
+    controls.enablePan = false;
+    controls.enableZoom = false; // Keep page scrolling unobstructed; zoom via dedicated HUD controls
+    controls.minPolarAngle = 0.35;
+    controls.maxPolarAngle = Math.PI - 0.35;
+    controls.autoRotate = autoSpinRef.current;
+    controls.autoRotateSpeed = 0.38;
+    controlsRef.current = controls;
+
+    let resumeAutoSpinTimer: ReturnType<typeof setTimeout> | null = null;
+
+    const onControlStart = () => {
+      // Immediately yield control to user drag
+      targetCamDirRef.current = null;
+      controls.autoRotate = false;
+      if (resumeAutoSpinTimer) clearTimeout(resumeAutoSpinTimer);
+    };
+
+    const onControlEnd = () => {
+      if (resumeAutoSpinTimer) clearTimeout(resumeAutoSpinTimer);
+      resumeAutoSpinTimer = setTimeout(() => {
+        if (autoSpinRef.current) {
+          controls.autoRotate = true;
+        }
+      }, 4500);
+    };
+
+    controls.addEventListener('start', onControlStart);
+    controls.addEventListener('end', onControlEnd);
+
+    // Studio orbital lighting
+    scene.add(new THREE.AmbientLight(0xdbeafe, 1.45));
+    const keyLight = new THREE.DirectionalLight(0xfef3c7, 1.65);
+    keyLight.position.set(6, 5, 6);
+    scene.add(keyLight);
+    const rimLight = new THREE.DirectionalLight(0x3b82f6, 1.35);
+    rimLight.position.set(-6, -3, -5);
     scene.add(rimLight);
 
     // Deep space starfield
-    const starCount = 1200;
+    const starCount = 1100;
     const starPositions = new Float32Array(starCount * 3);
     for (let i = 0; i < starCount; i++) {
-      const r = 14 + Math.random() * 24;
+      const r = 15 + Math.random() * 24;
       const theta = Math.random() * Math.PI * 2;
       const phi = Math.acos(2 * Math.random() - 1);
       starPositions[i * 3] = r * Math.sin(phi) * Math.cos(theta);
@@ -341,34 +401,27 @@ export const Globe3D: React.FC<Globe3DProps> = ({
     starGeo.setAttribute('position', new THREE.BufferAttribute(starPositions, 3));
     const starMat = new THREE.PointsMaterial({
       color: 0xe2e8f0,
-      size: 0.055,
+      size: 0.05,
       transparent: true,
-      opacity: 0.72,
+      opacity: 0.65,
     });
     const stars = new THREE.Points(starGeo, starMat);
     scene.add(stars);
 
-    // Main rotating globe group
-    const globeGroup = new THREE.Group();
-    const initTarget = targetRotationForLatLng(32, 42);
-    globeGroup.rotation.x = initTarget.rotX;
-    globeGroup.rotation.y = initTarget.rotY;
-    scene.add(globeGroup);
-
-    // Earth Sphere with real TopoJSON world map texture
+    // Earth Sphere
     const earthTexture = buildEarthTexture();
     const earthGeo = new THREE.SphereGeometry(GLOBE_RADIUS, 72, 72);
     const earthMat = new THREE.MeshPhongMaterial({
       map: earthTexture,
-      specular: new THREE.Color(0x0ea5e9),
-      shininess: 18,
-      emissive: new THREE.Color(0x031120),
-      emissiveIntensity: 0.45,
+      specular: new THREE.Color(0x2563eb),
+      shininess: 22,
+      emissive: new THREE.Color(0x050b1f),
+      emissiveIntensity: 0.5,
     });
     const earthMesh = new THREE.Mesh(earthGeo, earthMat);
-    globeGroup.add(earthMesh);
+    scene.add(earthMesh);
 
-    // Fresnel Atmospheric Glow Shader
+    // Royal Sapphire Fresnel Atmosphere Shader
     const atmosphereGeo = new THREE.SphereGeometry(GLOBE_RADIUS * 1.13, 64, 64);
     const atmosphereMat = new THREE.ShaderMaterial({
       vertexShader: `
@@ -381,8 +434,8 @@ export const Globe3D: React.FC<Globe3DProps> = ({
       fragmentShader: `
         varying vec3 vNormal;
         void main() {
-          float intensity = pow(0.66 - dot(vNormal, vec3(0.0, 0.0, 1.0)), 3.2);
-          gl_FragColor = vec4(0.08, 0.85, 0.72, 1.0) * intensity * 1.25;
+          float intensity = pow(0.67 - dot(vNormal, vec3(0.0, 0.0, 1.0)), 3.1);
+          gl_FragColor = vec4(0.24, 0.54, 0.98, 1.0) * intensity * 1.35;
         }
       `,
       blending: THREE.AdditiveBlending,
@@ -390,40 +443,39 @@ export const Globe3D: React.FC<Globe3DProps> = ({
       transparent: true,
       depthWrite: false,
     });
-    const atmosphereMesh = new THREE.Mesh(atmosphereGeo, atmosphereMat);
-    globeGroup.add(atmosphereMesh);
+    scene.add(new THREE.Mesh(atmosphereGeo, atmosphereMat));
 
-    // Sleek tilted orbital telemetry rings
-    const ringGeo = new THREE.RingGeometry(GLOBE_RADIUS * 1.24, GLOBE_RADIUS * 1.247, 128);
+    // Subtle Champagne-Gold Orbital Ring
+    const ringGeo = new THREE.RingGeometry(GLOBE_RADIUS * 1.24, GLOBE_RADIUS * 1.246, 128);
     const ringMat = new THREE.MeshBasicMaterial({
-      color: 0x34d399,
+      color: 0xfbbf24,
       side: THREE.DoubleSide,
       transparent: true,
-      opacity: 0.16,
+      opacity: 0.14,
     });
     const orbitalRing = new THREE.Mesh(ringGeo, ringMat);
     orbitalRing.rotation.x = Math.PI / 2.25;
-    orbitalRing.rotation.y = 0.25;
+    orbitalRing.rotation.y = 0.22;
     scene.add(orbitalRing);
 
-    // Airport Pins Group
+    // Airport Pins
     const pinsGroup = new THREE.Group();
-    globeGroup.add(pinsGroup);
+    scene.add(pinsGroup);
 
-    const pinMeshes: Array<{ mesh: THREE.Mesh; ring: THREE.Mesh; code: string; pos: THREE.Vector3 }> = [];
-    const pinGeo = new THREE.SphereGeometry(0.042, 16, 16);
-    const pulseRingGeo = new THREE.RingGeometry(0.055, 0.08, 24);
+    const pinMeshes: Array<{ mesh: THREE.Mesh; ring: THREE.Mesh; code: string }> = [];
+    const pinGeo = new THREE.SphereGeometry(0.04, 16, 16);
+    const pulseRingGeo = new THREE.RingGeometry(0.055, 0.082, 24);
 
     AIRPORTS.forEach((ap) => {
       const pos = latLngToVector3(ap.lat, ap.lng, GLOBE_RADIUS + 0.025);
-      const mat = new THREE.MeshBasicMaterial({ color: 0x38bdf8 });
+      const mat = new THREE.MeshBasicMaterial({ color: 0x60a5fa });
       const mesh = new THREE.Mesh(pinGeo, mat);
       mesh.position.copy(pos);
       mesh.userData = { code: ap.code };
       pinsGroup.add(mesh);
 
       const rMat = new THREE.MeshBasicMaterial({
-        color: 0x34d399,
+        color: 0xfbbf24,
         side: THREE.DoubleSide,
         transparent: true,
         opacity: 0.65,
@@ -433,35 +485,33 @@ export const Globe3D: React.FC<Globe3DProps> = ({
       ring.lookAt(pos.clone().multiplyScalar(2));
       pinsGroup.add(ring);
 
-      pinMeshes.push({ mesh, ring, code: ap.code, pos });
+      pinMeshes.push({ mesh, ring, code: ap.code });
     });
 
-    // Dynamic Flight Routes Group
+    // Dynamic Flight Arcs Group
     const routesGroup = new THREE.Group();
-    globeGroup.add(routesGroup);
+    scene.add(routesGroup);
 
-    // Animated 3D Airplane + glowing trail particles
     const airplane = buildAirplaneMesh();
-    globeGroup.add(airplane);
+    scene.add(airplane);
 
     let activeCurve: THREE.CubicBezierCurve3 | null = null;
     const trailDots: THREE.Mesh[] = [];
-    const trailDotGeo = new THREE.SphereGeometry(0.017, 10, 10);
+    const trailDotGeo = new THREE.SphereGeometry(0.016, 10, 10);
     for (let i = 0; i < 6; i++) {
       const dot = new THREE.Mesh(
         trailDotGeo,
         new THREE.MeshBasicMaterial({
-          color: i % 2 === 0 ? 0xfef08a : 0x34d399,
+          color: i % 2 === 0 ? 0xfef3c7 : 0xf59e0b,
           transparent: true,
           opacity: 0.9,
         })
       );
-      globeGroup.add(dot);
+      scene.add(dot);
       trailDots.push(dot);
     }
 
     const rebuildArcs = () => {
-      // Clear previous arc meshes safely
       while (routesGroup.children.length > 0) {
         const child = routesGroup.children[0] as THREE.Mesh;
         routesGroup.remove(child);
@@ -472,14 +522,17 @@ export const Globe3D: React.FC<Globe3DProps> = ({
         }
       }
 
-      const { originCode: oCode, destinationCode: dCode, explorePrices: prices, maxBudgetSar: budget } =
-        propsRef.current;
+      const {
+        originCode: oCode,
+        destinationCode: dCode,
+        explorePrices: prices,
+        maxBudgetSar: budget,
+      } = propsRef.current;
       const origin = AIRPORT_MAP[oCode] ?? AIRPORTS[0];
-      const dest = AIRPORT_MAP[dCode] ?? AIRPORTS[4];
+      const dest = AIRPORT_MAP[dCode] ?? AIRPORTS[5];
       const oPos = latLngToVector3(origin.lat, origin.lng, GLOBE_RADIUS + 0.02);
       const dPos = latLngToVector3(dest.lat, dest.lng, GLOBE_RADIUS + 0.02);
 
-      // Update pin colors & sizes
       pinMeshes.forEach(({ mesh, ring, code }) => {
         const mat = mesh.material as THREE.MeshBasicMaterial;
         const rMat = ring.material as THREE.MeshBasicMaterial;
@@ -487,28 +540,28 @@ export const Globe3D: React.FC<Globe3DProps> = ({
         const withinBudget = !budget || !price || price <= budget;
 
         if (code === oCode) {
-          mat.color.setHex(0xfbbf24); // Warm Gold origin
-          rMat.color.setHex(0xfbbf24);
+          mat.color.setHex(0x60a5fa); // Royal Sky Blue Origin
+          rMat.color.setHex(0x60a5fa);
           mesh.scale.setScalar(1.45);
           ring.visible = true;
         } else if (code === dCode) {
-          mat.color.setHex(0x10b981); // Radiant Emerald active destination
-          rMat.color.setHex(0x34d399);
+          mat.color.setHex(0xfbbf24); // Champagne Gold Destination
+          rMat.color.setHex(0xf59e0b);
           mesh.scale.setScalar(1.55);
           ring.visible = true;
         } else if (withinBudget) {
-          mat.color.setHex(0x38bdf8);
-          rMat.color.setHex(0x38bdf8);
-          mesh.scale.setScalar(0.92);
+          mat.color.setHex(0x93c5fd);
+          rMat.color.setHex(0x60a5fa);
+          mesh.scale.setScalar(0.88);
           ring.visible = false;
         } else {
           mat.color.setHex(0x475569);
-          mesh.scale.setScalar(0.65);
+          mesh.scale.setScalar(0.6);
           ring.visible = false;
         }
       });
 
-      // Ambient network arcs from origin to nearby/budget destinations
+      // Ambient sapphire route network
       AIRPORTS.forEach((ap) => {
         if (ap.code === oCode || ap.code === dCode) return;
         const price = prices?.[ap.code];
@@ -519,29 +572,28 @@ export const Globe3D: React.FC<Globe3DProps> = ({
         const pts = curve.getPoints(44);
         const geo = new THREE.BufferGeometry().setFromPoints(pts);
         const mat = new THREE.LineBasicMaterial({
-          color: 0x38bdf8,
+          color: 0x60a5fa,
           transparent: true,
-          opacity: 0.22,
+          opacity: 0.2,
         });
         routesGroup.add(new THREE.Line(geo, mat));
       });
 
-      // Primary Hero Active Route Tube (glowing emerald-cyan)
+      // Active Hero Route: Champagne Gold tube + subtle warm glow
       activeCurve = buildFlightArcCurve(oPos, dPos);
       const tubeGeo = new THREE.TubeGeometry(activeCurve, 64, 0.015, 8, false);
       const tubeMat = new THREE.MeshBasicMaterial({
-        color: 0x34d399,
+        color: 0xfbbf24,
         transparent: true,
-        opacity: 0.92,
+        opacity: 0.95,
       });
       routesGroup.add(new THREE.Mesh(tubeGeo, tubeMat));
 
-      // Soft outer halo around active flight tube
       const haloGeo = new THREE.TubeGeometry(activeCurve, 64, 0.032, 8, false);
       const haloMat = new THREE.MeshBasicMaterial({
-        color: 0x00e5c4,
+        color: 0xf59e0b,
         transparent: true,
-        opacity: 0.24,
+        opacity: 0.22,
       });
       routesGroup.add(new THREE.Mesh(haloGeo, haloMat));
     };
@@ -549,15 +601,11 @@ export const Globe3D: React.FC<Globe3DProps> = ({
     rebuildArcsRef.current = rebuildArcs;
     rebuildArcs();
 
-    // Pointer interaction (Drag to rotate + Raycast click/hover on pins)
-    let isDragging = false;
-    let pointerMoved = false;
-    let prevX = 0;
-    let prevY = 0;
-    let velX = 0;
-    let velY = 0;
+    // Clean click-vs-drag detection for pin picking (never interferes with OrbitControls)
     const raycaster = new THREE.Raycaster();
     const pointerNdc = new THREE.Vector2();
+    let downX = 0;
+    let downY = 0;
 
     const getPinHit = (clientX: number, clientY: number): string | null => {
       const rect = renderer.domElement.getBoundingClientRect();
@@ -575,48 +623,30 @@ export const Globe3D: React.FC<Globe3DProps> = ({
     };
 
     const onPointerDown = (e: PointerEvent) => {
-      isDragging = true;
-      pointerMoved = false;
-      prevX = e.clientX;
-      prevY = e.clientY;
-      targetRotRef.current = null; // User took manual control
-      velX = 0;
-      velY = 0;
+      downX = e.clientX;
+      downY = e.clientY;
     };
 
     const onPointerMove = (e: PointerEvent) => {
-      if (isDragging) {
-        const dx = e.clientX - prevX;
-        const dy = e.clientY - prevY;
-        if (Math.abs(dx) > 3 || Math.abs(dy) > 3) pointerMoved = true;
-        velY = dx * 0.0055;
-        velX = dy * 0.0045;
-        globeGroup.rotation.y += velY;
-        globeGroup.rotation.x = Math.max(-1.05, Math.min(1.05, globeGroup.rotation.x + velX));
-        prevX = e.clientX;
-        prevY = e.clientY;
-      } else {
-        const hit = getPinHit(e.clientX, e.clientY);
-        setHoveredCode(hit);
-        renderer.domElement.style.cursor = hit ? 'pointer' : 'grab';
-      }
+      const hit = getPinHit(e.clientX, e.clientY);
+      setHoveredCode(hit);
+      renderer.domElement.style.cursor = hit ? 'pointer' : 'grab';
     };
 
     const onPointerUp = (e: PointerEvent) => {
-      if (!pointerMoved) {
+      const dist = Math.hypot(e.clientX - downX, e.clientY - downY);
+      if (dist < 6) {
         const hit = getPinHit(e.clientX, e.clientY);
         if (hit && hit !== propsRef.current.originCode) {
           propsRef.current.onSelectDestination(hit);
         }
       }
-      isDragging = false;
     };
 
     renderer.domElement.addEventListener('pointerdown', onPointerDown);
-    window.addEventListener('pointermove', onPointerMove);
-    window.addEventListener('pointerup', onPointerUp);
+    renderer.domElement.addEventListener('pointermove', onPointerMove);
+    renderer.domElement.addEventListener('pointerup', onPointerUp);
 
-    // ResizeObserver for crisp responsive rendering
     const resizeObserver = new ResizeObserver(() => {
       if (!container) return;
       const w = container.clientWidth;
@@ -627,7 +657,6 @@ export const Globe3D: React.FC<Globe3DProps> = ({
     });
     resizeObserver.observe(container);
 
-    // Animation Loop
     let animId = 0;
     let clock = 0;
     let frameCounter = 0;
@@ -639,50 +668,42 @@ export const Globe3D: React.FC<Globe3DProps> = ({
       clock += 0.012;
       frameCounter++;
 
-      // Smooth camera fly-to target route midpoint OR gentle idle rotation
-      if (!isDragging) {
-        if (targetRotRef.current) {
-          // Shortest angular delta for Y
-          let dy = targetRotRef.current.rotY - globeGroup.rotation.y;
-          while (dy > Math.PI) dy -= Math.PI * 2;
-          while (dy < -Math.PI) dy += Math.PI * 2;
-          const dx = targetRotRef.current.rotX - globeGroup.rotation.x;
+      // Smooth spherical camera fly-to when route changes or recenter clicked
+      const currentDist = camera.position.length();
+      const nextDist = currentDist + (targetZoomDistRef.current - currentDist) * 0.08;
 
-          globeGroup.rotation.y += dy * 0.055;
-          globeGroup.rotation.x += dx * 0.055;
-
-          if (Math.abs(dy) < 0.005 && Math.abs(dx) < 0.005) {
-            targetRotRef.current = null;
-          }
-        } else {
-          globeGroup.rotation.y += velY + 0.0014;
-          globeGroup.rotation.x = Math.max(-1.05, Math.min(1.05, globeGroup.rotation.x + velX));
-          velX *= 0.92;
-          velY *= 0.92;
+      if (targetCamDirRef.current) {
+        const curDir = camera.position.clone().normalize();
+        const blendedDir = curDir.lerp(targetCamDirRef.current, 0.075).normalize();
+        camera.position.copy(blendedDir.multiplyScalar(nextDist));
+        if (curDir.distanceTo(targetCamDirRef.current) < 0.008) {
+          targetCamDirRef.current = null;
         }
+      } else if (Math.abs(targetZoomDistRef.current - currentDist) > 0.004) {
+        camera.position.normalize().multiplyScalar(nextDist);
       }
 
-      // Subtle orbital ring & stars motion
-      orbitalRing.rotation.z += 0.0012;
-      stars.rotation.y -= 0.00025;
+      controls.update();
+
+      orbitalRing.rotation.z += 0.001;
+      stars.rotation.y -= 0.0002;
 
       // Pulse active airport rings
-      const pulseScale = 1 + 0.45 * Math.sin(clock * 3.5);
+      const pulseScale = 1 + 0.42 * Math.sin(clock * 3.2);
       pinMeshes.forEach(({ ring, code }) => {
         if (code === propsRef.current.originCode || code === propsRef.current.destinationCode) {
           ring.scale.setScalar(pulseScale);
-          (ring.material as THREE.MeshBasicMaterial).opacity = 0.8 - 0.45 * Math.sin(clock * 3.5);
+          (ring.material as THREE.MeshBasicMaterial).opacity = 0.78 - 0.42 * Math.sin(clock * 3.2);
         }
       });
 
-      // Fly the 3D Airplane & light pulses along active route curve
+      // Animate 3D jet along active flight curve
       if (activeCurve) {
-        const t = (clock * 0.22) % 1;
+        const t = (clock * 0.2) % 1;
         const pos = activeCurve.getPoint(t);
         const nextPos = activeCurve.getPoint(Math.min(1, t + 0.015));
         airplane.position.copy(pos);
 
-        // Align airplane up vector with outward radial normal of Earth
         const normalUp = pos.clone().normalize();
         const forward = nextPos.clone().sub(pos).normalize();
         const right = new THREE.Vector3().crossVectors(normalUp, forward).normalize();
@@ -698,8 +719,8 @@ export const Globe3D: React.FC<Globe3DProps> = ({
 
       renderer.render(scene, camera);
 
-      // Update projected 2D HTML labels every 3 frames (~20Hz smooth without React overhead)
-      if (frameCounter % 3 === 0) {
+      // Update projected 2D HTML city labels smoothly
+      if (frameCounter % 2 === 0) {
         const w = container.clientWidth;
         const h = container.clientHeight;
         const {
@@ -716,19 +737,18 @@ export const Globe3D: React.FC<Globe3DProps> = ({
           mesh.getWorldPosition(tempVec);
           camDir.copy(camera.position).sub(tempVec).normalize();
           const surfaceNormal = tempVec.clone().normalize();
-          const facingCamera = surfaceNormal.dot(camDir) > 0.12;
+          const facingCamera = surfaceNormal.dot(camDir) > 0.14;
 
           const isOrigin = code === oCode;
           const isDest = code === dCode;
           const priceSar = prices?.[code];
           const withinBudget = !budget || !priceSar || priceSar <= budget;
 
-          // Keep HUD clean: show origin, active destination, and in explorer mode show key visible pins
           const showPin =
             isOrigin ||
             isDest ||
             (curMode === 'explorer' && withinBudget) ||
-            ['DXB', 'IST', 'LHR', 'TYO', 'MLE', 'CDG', 'ZRH'].includes(code);
+            ['MCT', 'DXB', 'IST', 'LHR', 'TYO', 'MLE', 'CDG', 'ZRH'].includes(code);
 
           if (!facingCamera || !showPin) return;
 
@@ -736,7 +756,7 @@ export const Globe3D: React.FC<Globe3DProps> = ({
           const x = (projected.x * 0.5 + 0.5) * w;
           const y = (-projected.y * 0.5 + 0.5) * h;
 
-          if (x < 24 || x > w - 24 || y < 24 || y > h - 24) return;
+          if (x < 28 || x > w - 28 || y < 28 || y > h - 28) return;
 
           const ap = AIRPORT_MAP[code];
           nextLabels.push({
@@ -744,7 +764,6 @@ export const Globe3D: React.FC<Globe3DProps> = ({
             city: curLang === 'ar' ? ap.cityAr : ap.cityEn,
             x,
             y,
-            visible: true,
             isOrigin,
             isDest,
             priceSar,
@@ -760,10 +779,14 @@ export const Globe3D: React.FC<Globe3DProps> = ({
 
     return () => {
       cancelAnimationFrame(animId);
+      if (resumeAutoSpinTimer) clearTimeout(resumeAutoSpinTimer);
+      controls.removeEventListener('start', onControlStart);
+      controls.removeEventListener('end', onControlEnd);
+      controls.dispose();
       resizeObserver.disconnect();
       renderer.domElement.removeEventListener('pointerdown', onPointerDown);
-      window.removeEventListener('pointermove', onPointerMove);
-      window.removeEventListener('pointerup', onPointerUp);
+      renderer.domElement.removeEventListener('pointermove', onPointerMove);
+      renderer.domElement.removeEventListener('pointerup', onPointerUp);
       earthGeo.dispose();
       earthMat.dispose();
       earthTexture.dispose();
@@ -790,12 +813,12 @@ export const Globe3D: React.FC<Globe3DProps> = ({
 
   return (
     <div className={`relative w-full h-full select-none ${className}`}>
-      {/* Ambient radial glow behind 3D globe */}
+      {/* Ambient Royal Sapphire + Champagne Gold glow behind globe */}
       <div
-        className="pointer-events-none absolute inset-0 rounded-full opacity-50 blur-3xl"
+        className="pointer-events-none absolute inset-0 rounded-full opacity-55 blur-3xl"
         style={{
           background:
-            'radial-gradient(circle at 50% 50%, rgba(16, 185, 129, 0.22), rgba(14, 165, 233, 0.12) 45%, transparent 72%)',
+            'radial-gradient(circle at 50% 50%, rgba(59, 130, 246, 0.24), rgba(245, 158, 11, 0.1) 46%, transparent 72%)',
         }}
       />
 
@@ -807,7 +830,7 @@ export const Globe3D: React.FC<Globe3DProps> = ({
         <div ref={containerRef} className="w-full h-full cursor-grab active:cursor-grabbing" />
       )}
 
-      {/* Projected 3D Interactive Airport & Price Pills */}
+      {/* Projected Interactive City & Fare Pins */}
       <div className="pointer-events-none absolute inset-0 overflow-hidden">
         {labels.map((lbl) => {
           const isHovered = hoveredCode === lbl.code;
@@ -821,29 +844,29 @@ export const Globe3D: React.FC<Globe3DProps> = ({
               style={{
                 transform: `translate3d(${lbl.x}px, ${lbl.y}px, 0) translate(-50%, -125%)`,
               }}
-              className={`pointer-events-auto absolute top-0 left-0 flex items-center gap-1.5 rounded-full px-2.5 py-1 text-[11px] font-semibold backdrop-blur-md transition-all duration-200 ${
+              className={`pointer-events-auto absolute top-0 left-0 flex items-center gap-1.5 rounded-full px-2.5 py-1 text-[11px] font-semibold backdrop-blur-md transition-colors duration-200 ${
                 lbl.isOrigin
-                  ? 'bg-amber-400/20 border border-amber-400/70 text-amber-200 shadow-[0_0_18px_rgba(251,191,36,0.4)] z-30'
+                  ? 'bg-blue-500/25 border border-blue-400/75 text-blue-100 shadow-[0_0_18px_rgba(59,130,246,0.45)] z-30'
                   : lbl.isDest
-                  ? 'bg-emerald-500/25 border border-emerald-400/80 text-emerald-100 shadow-[0_0_22px_rgba(16,185,129,0.5)] z-30 scale-105'
+                  ? 'bg-amber-400/22 border border-amber-400/85 text-amber-100 shadow-[0_0_22px_rgba(245,158,11,0.5)] z-30'
                   : isHovered
-                  ? 'bg-sky-500/30 border border-sky-300 text-white z-20 scale-105'
-                  : 'bg-slate-900/70 border border-slate-500/35 text-slate-200 hover:border-emerald-400/70 hover:bg-slate-900/90 z-10'
+                  ? 'bg-indigo-500/35 border border-blue-300 text-white z-20'
+                  : 'bg-slate-950/75 border border-slate-600/45 text-slate-200 hover:border-amber-400/70 hover:bg-slate-900/95 z-10'
               }`}
             >
               <span
                 className={`h-1.5 w-1.5 rounded-full ${
                   lbl.isOrigin
-                    ? 'bg-amber-400'
+                    ? 'bg-blue-400'
                     : lbl.isDest
-                    ? 'bg-emerald-400'
-                    : 'bg-sky-400'
+                    ? 'bg-amber-400'
+                    : 'bg-sky-300'
                 }`}
               />
               <span className="font-latin font-bold tracking-wider">{lbl.code}</span>
               <span className="hidden sm:inline opacity-90">{lbl.city}</span>
               {lbl.priceSar && !lbl.isOrigin && (
-                <span className="font-latin rounded-full bg-emerald-400/20 px-1.5 py-0.5 text-[10px] text-emerald-300">
+                <span className="font-latin rounded-full bg-amber-400/20 px-1.5 py-0.5 text-[10px] text-amber-200">
                   {formatMoney(lbl.priceSar, currency, lang)}
                 </span>
               )}
@@ -852,30 +875,74 @@ export const Globe3D: React.FC<Globe3DProps> = ({
         })}
       </div>
 
-      {/* Live 3D Route Telemetry HUD Badge (Bottom Center) */}
-      <div className="pointer-events-none absolute bottom-3 left-1/2 -translate-x-1/2 z-20 flex items-center gap-3 rounded-full glass-card px-4 py-1.5 text-xs border-emerald-500/30 whitespace-nowrap">
-        <span className="flex items-center gap-1.5 text-amber-300 font-bold font-latin">
-          <span className="h-2 w-2 rounded-full bg-amber-400 animate-pulse" />
+      {/* Tactile Camera Control Dock (Zoom, Recenter, Auto-Orbit Toggle) */}
+      <div className="absolute top-3 end-3 z-20 flex flex-col gap-1.5">
+        <button
+          type="button"
+          onClick={() => handleZoom(-0.75)}
+          title={lang === 'ar' ? 'تقريب' : 'Zoom in'}
+          className="h-8 w-8 rounded-xl bg-slate-950/75 border border-slate-700/70 hover:border-amber-400/70 text-slate-200 hover:text-amber-300 backdrop-blur-md flex items-center justify-center transition-colors"
+        >
+          <Plus className="h-3.5 w-3.5" />
+        </button>
+        <button
+          type="button"
+          onClick={() => handleZoom(0.75)}
+          title={lang === 'ar' ? 'تبعيد' : 'Zoom out'}
+          className="h-8 w-8 rounded-xl bg-slate-950/75 border border-slate-700/70 hover:border-amber-400/70 text-slate-200 hover:text-amber-300 backdrop-blur-md flex items-center justify-center transition-colors"
+        >
+          <Minus className="h-3.5 w-3.5" />
+        </button>
+        <button
+          type="button"
+          onClick={handleRecenter}
+          title={lang === 'ar' ? 'توسيط المسار' : 'Center route'}
+          className="h-8 w-8 rounded-xl bg-slate-950/75 border border-slate-700/70 hover:border-blue-400/70 text-slate-200 hover:text-blue-300 backdrop-blur-md flex items-center justify-center transition-colors"
+        >
+          <Crosshair className="h-3.5 w-3.5" />
+        </button>
+        <button
+          type="button"
+          onClick={toggleAutoSpin}
+          title={
+            autoSpin
+              ? lang === 'ar'
+                ? 'إيقاف الدوران التلقائي'
+                : 'Pause rotation'
+              : lang === 'ar'
+              ? 'تشغيل الدوران التلقائي'
+              : 'Resume rotation'
+          }
+          className="h-8 w-8 rounded-xl bg-slate-950/75 border border-slate-700/70 hover:border-blue-400/70 text-slate-200 hover:text-blue-300 backdrop-blur-md flex items-center justify-center transition-colors"
+        >
+          {autoSpin ? <Pause className="h-3.5 w-3.5" /> : <Play className="h-3.5 w-3.5" />}
+        </button>
+      </div>
+
+      {/* Route Telemetry HUD Badge */}
+      <div className="pointer-events-none absolute bottom-3 left-1/2 -translate-x-1/2 z-20 flex items-center gap-3 rounded-full glass-card px-4 py-1.5 text-xs border-amber-400/30 whitespace-nowrap">
+        <span className="flex items-center gap-1.5 text-blue-300 font-bold font-latin">
+          <span className="h-2 w-2 rounded-full bg-blue-400 animate-pulse" />
           {routeStats.o.code}
         </span>
-        <span className="text-emerald-400">✈</span>
-        <span className="flex items-center gap-1.5 text-emerald-300 font-bold font-latin">
+        <span className="text-amber-400">✈</span>
+        <span className="flex items-center gap-1.5 text-amber-300 font-bold font-latin">
           {routeStats.d.code}
-          <span className="h-2 w-2 rounded-full bg-emerald-400 animate-pulse" />
+          <span className="h-2 w-2 rounded-full bg-amber-400 animate-pulse" />
         </span>
         <span className="h-3 w-px bg-slate-700" />
         <span className="text-slate-300 font-latin">
           {routeStats.km.toLocaleString('en-US')} {lang === 'ar' ? 'كم' : 'km'}
         </span>
         <span className="hidden sm:inline text-slate-400">•</span>
-        <span className="hidden sm:inline text-sky-300 font-latin">
+        <span className="hidden sm:inline text-blue-300 font-latin">
           ~{routeStats.estHours} {lang === 'ar' ? 'ساعة طيران' : 'h flight'}
         </span>
       </div>
 
-        {/* Interactive Drag Hint */}
-      <div className="pointer-events-none absolute top-3 left-3 z-20 rounded-full bg-slate-950/65 border border-slate-700/50 px-3 py-1 text-[11px] text-slate-300 backdrop-blur-md">
-        {lang === 'ar' ? 'اسحب لتدوير الخريطة • اضغط على أي وجهة' : 'Drag to rotate • Click any city'}
+      {/* Subtle Interaction Hint */}
+      <div className="pointer-events-none absolute top-3 start-3 z-20 rounded-full bg-slate-950/70 border border-slate-700/55 px-3 py-1 text-[11px] text-slate-300 backdrop-blur-md">
+        {lang === 'ar' ? 'اسحب لتدوير الكرة • اضغط على أي مدينة' : 'Drag to orbit • Click any city'}
       </div>
     </div>
   );

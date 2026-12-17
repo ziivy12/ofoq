@@ -49,7 +49,7 @@ export const SavedHubDrawer: React.FC<SavedHubDrawerProps> = ({
           >
             <div className="flex items-center justify-between border-b border-slate-800 pb-4">
               <h3 className="text-lg font-black text-white flex items-center gap-2">
-                <Bookmark className="h-5 w-5 text-emerald-400" />
+                <Bookmark className="h-5 w-5 text-amber-400" />
                 {lang === 'ar' ? 'رحلاتي وتنبيهات الأسعار' : 'My Trips & Price Alerts'}
               </h3>
               <button
@@ -63,7 +63,7 @@ export const SavedHubDrawer: React.FC<SavedHubDrawerProps> = ({
 
             {/* Saved Trip Plans */}
             <div className="space-y-3">
-              <div className="text-xs font-extrabold text-emerald-300 flex items-center gap-1.5">
+              <div className="text-xs font-extrabold text-blue-300 flex items-center gap-1.5">
                 <Compass className="h-4 w-4" />
                 {lang === 'ar'
                   ? `خطط الرحلات المحفوظة (${savedPlans.length})`
@@ -102,7 +102,7 @@ export const SavedHubDrawer: React.FC<SavedHubDrawerProps> = ({
                             onLoadPlan(p);
                             onClose();
                           }}
-                          className="rounded-lg bg-emerald-400 px-3 py-1.5 text-[11px] font-black text-slate-950"
+                          className="rounded-lg bg-amber-400 px-3 py-1.5 text-[11px] font-black text-slate-950"
                         >
                           {lang === 'ar' ? 'فتح' : 'Open'}
                         </button>
@@ -153,7 +153,7 @@ export const SavedHubDrawer: React.FC<SavedHubDrawerProps> = ({
                             ({al.originCode}-{al.destinationCode})
                           </span>
                         </div>
-                        <div className="text-[11px] text-emerald-300 font-latin mt-0.5">
+                        <div className="text-[11px] text-amber-300 font-latin mt-0.5">
                           {lang === 'ar' ? 'السعر المستهدف:' : 'Target:'}{' '}
                           {formatMoney(al.targetPriceSar, currency, lang)}
                         </div>

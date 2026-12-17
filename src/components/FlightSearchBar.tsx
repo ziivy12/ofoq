@@ -91,7 +91,7 @@ export const FlightSearchBar: React.FC<FlightSearchBarProps> = ({
     <div ref={wrapperRef} className="relative z-30">
       <form
         onSubmit={handleSubmit}
-        className="glass-panel rounded-3xl p-4 sm:p-5 border-emerald-400/20"
+        className="glass-panel rounded-3xl p-4 sm:p-5 border-amber-400/20"
       >
         {/* Top Row: Trip Type + Quick Popular Chips */}
         <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
@@ -103,7 +103,7 @@ export const FlightSearchBar: React.FC<FlightSearchBarProps> = ({
                 onClick={() => onChange({ ...params, tripType: tt })}
                 className={`rounded-full px-4 py-1.5 text-xs font-bold transition-all ${
                   params.tripType === tt
-                    ? 'bg-gradient-to-r from-emerald-500 to-teal-400 text-slate-950 shadow-md shadow-emerald-500/25'
+                    ? 'bg-gradient-to-r from-amber-300 to-amber-400 text-slate-950 shadow-md shadow-amber-500/25'
                     : 'text-slate-300 hover:text-white'
                 }`}
               >
@@ -135,8 +135,8 @@ export const FlightSearchBar: React.FC<FlightSearchBarProps> = ({
                   }}
                   className={`shrink-0 rounded-full px-2.5 py-1 text-[11px] font-semibold transition-all border ${
                     active
-                      ? 'bg-emerald-500/20 border-emerald-400/70 text-emerald-200'
-                      : 'bg-slate-900/60 border-slate-700/60 text-slate-300 hover:border-emerald-400/50 hover:text-white'
+                      ? 'bg-amber-400/20 border-amber-400/70 text-amber-200'
+                      : 'bg-slate-900/60 border-slate-700/60 text-slate-300 hover:border-amber-400/50 hover:text-white'
                   }`}
                 >
                   {lang === 'ar' ? ap.cityAr : ap.cityEn}
@@ -158,17 +158,17 @@ export const FlightSearchBar: React.FC<FlightSearchBarProps> = ({
                   setQuery('');
                   setOpenDropdown(openDropdown === 'origin' ? null : 'origin');
                 }}
-                className="w-full h-full text-start rounded-2xl bg-slate-900/75 hover:bg-slate-900 border border-slate-700/70 hover:border-emerald-400/50 px-3.5 py-2.5 transition-all"
+                className="w-full h-full text-start rounded-2xl bg-slate-900/75 hover:bg-slate-900 border border-slate-700/70 hover:border-blue-400/60 px-3.5 py-2.5 transition-all"
               >
                 <div className="flex items-center gap-1.5 text-[11px] text-slate-400">
-                  <PlaneTakeoff className="h-3.5 w-3.5 text-amber-400" />
+                  <PlaneTakeoff className="h-3.5 w-3.5 text-blue-400" />
                   <span>{lang === 'ar' ? 'من (المغادرة)' : 'From'}</span>
                 </div>
                 <div className="mt-1 flex items-baseline justify-between gap-2">
                   <span className="font-bold text-white text-sm sm:text-base truncate">
                     {lang === 'ar' ? origin.cityAr : origin.cityEn}
                   </span>
-                  <span className="font-latin text-xs font-extrabold text-amber-300 bg-amber-400/15 px-1.5 py-0.5 rounded-md">
+                  <span className="font-latin text-xs font-extrabold text-blue-300 bg-blue-500/15 px-1.5 py-0.5 rounded-md">
                     {origin.code}
                   </span>
                 </div>
@@ -183,7 +183,7 @@ export const FlightSearchBar: React.FC<FlightSearchBarProps> = ({
                     initial={{ opacity: 0, y: 8, scale: 0.98 }}
                     animate={{ opacity: 1, y: 0, scale: 1 }}
                     exit={{ opacity: 0, y: 8, scale: 0.98 }}
-                    className="absolute top-full mt-2 start-0 z-50 w-72 sm:w-80 rounded-2xl glass-panel border-emerald-400/30 p-2.5 shadow-2xl"
+                    className="absolute top-full mt-2 start-0 z-50 w-72 sm:w-80 rounded-2xl glass-panel border-blue-400/35 p-2.5 shadow-2xl"
                   >
                     <input
                       type="text"
@@ -195,7 +195,7 @@ export const FlightSearchBar: React.FC<FlightSearchBarProps> = ({
                           ? 'ابحث باسم المدينة أو رمز المطار...'
                           : 'Search city or IATA code...'
                       }
-                      className="w-full rounded-xl bg-slate-950/90 border border-slate-700 px-3 py-2 text-xs text-white placeholder-slate-400 focus:border-emerald-400 focus:outline-none mb-2"
+                      className="w-full rounded-xl bg-slate-950/90 border border-slate-700 px-3 py-2 text-xs text-white placeholder-slate-400 focus:border-amber-400 focus:outline-none mb-2"
                     />
                     <div className="max-h-60 overflow-y-auto space-y-1 pe-1">
                       {filteredAirports.map((ap) => (
@@ -215,7 +215,113 @@ export const FlightSearchBar: React.FC<FlightSearchBarProps> = ({
                           }}
                           className={`w-full flex items-center justify-between rounded-xl px-3 py-2 text-start text-xs transition-colors ${
                             ap.code === params.originCode
-                              ? 'bg-emerald-500/20 text-emerald-200'
+                              ? 'bg-blue-500/20 text-blue-200'
+                              : 'hover:bg-slate-800/80 text-slate-200'
+                          }`}
+                        >
+                          <div className="flex items-center gap-2 min-w-0">
+                            <MapPin className="h-3.5 w-3.5 text-blue-400 shrink-0" />
+                            <div className="truncate">
+                              <div className="font-bold">
+                                {lang === 'ar' ? ap.cityAr : ap.cityEn}
+                              </div>
+                              <div className="text-[10px] text-slate-400 truncate">
+                                {lang === 'ar' ? ap.countryAr : ap.countryEn}
+                              </div>
+                            </div>
+                          </div>
+                          <span className="font-latin font-bold text-blue-300 ms-2">
+                            {ap.code}
+                          </span>
+                        </button>
+                      ))}
+                    </div>
+                  </motion.div>
+                )}
+              </AnimatePresence>
+            </div>
+
+            {/* Animated Floating Swap Button */}
+            <button
+              type="button"
+              onClick={handleSwap}
+              aria-label="Swap airports"
+              className="hidden sm:flex absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 z-20 h-9 w-9 items-center justify-center rounded-full bg-slate-950 border border-amber-400/55 text-amber-300 shadow-lg hover:bg-amber-400 hover:text-slate-950 transition-colors"
+            >
+              <motion.span
+                animate={{ rotate: swapSpin }}
+                transition={{ type: 'spring', stiffness: 260, damping: 18 }}
+              >
+                <ArrowLeftRight className="h-4 w-4" />
+              </motion.span>
+            </button>
+
+            {/* Destination Selector */}
+            <div className="relative">
+              <button
+                type="button"
+                onClick={() => {
+                  setQuery('');
+                  setOpenDropdown(openDropdown === 'dest' ? null : 'dest');
+                }}
+                className="w-full h-full text-start rounded-2xl bg-slate-900/75 hover:bg-slate-900 border border-slate-700/70 hover:border-amber-400/60 px-3.5 py-2.5 transition-all"
+              >
+                <div className="flex items-center gap-1.5 text-[11px] text-slate-400">
+                  <PlaneLanding className="h-3.5 w-3.5 text-amber-400" />
+                  <span>{lang === 'ar' ? 'إلى (الوجهة)' : 'To'}</span>
+                </div>
+                <div className="mt-1 flex items-baseline justify-between gap-2">
+                  <span className="font-bold text-white text-sm sm:text-base truncate">
+                    {lang === 'ar' ? dest.cityAr : dest.cityEn}
+                  </span>
+                  <span className="font-latin text-xs font-extrabold text-amber-300 bg-amber-400/15 px-1.5 py-0.5 rounded-md">
+                    {dest.code}
+                  </span>
+                </div>
+                <div className="text-[11px] text-slate-400 truncate mt-0.5">
+                  {lang === 'ar' ? dest.countryAr : dest.countryEn}
+                </div>
+              </button>
+
+              <AnimatePresence>
+                {openDropdown === 'dest' && (
+                  <motion.div
+                    initial={{ opacity: 0, y: 8, scale: 0.98 }}
+                    animate={{ opacity: 1, y: 0, scale: 1 }}
+                    exit={{ opacity: 0, y: 8, scale: 0.98 }}
+                    className="absolute top-full mt-2 end-0 sm:start-0 z-50 w-72 sm:w-80 rounded-2xl glass-panel border-amber-400/35 p-2.5 shadow-2xl"
+                  >
+                    <input
+                      type="text"
+                      autoFocus
+                      value={query}
+                      onChange={(e) => setQuery(e.target.value)}
+                      placeholder={
+                        lang === 'ar'
+                          ? 'ابحث عن وجهتك: طوكيو، إسطنبول، المالديف...'
+                          : 'Search destination: Tokyo, London, Maldives...'
+                      }
+                      className="w-full rounded-xl bg-slate-950/90 border border-slate-700 px-3 py-2 text-xs text-white placeholder-slate-400 focus:border-amber-400 focus:outline-none mb-2"
+                    />
+                    <div className="max-h-60 overflow-y-auto space-y-1 pe-1">
+                      {filteredAirports.map((ap) => (
+                        <button
+                          key={ap.code}
+                          type="button"
+                          onClick={() => {
+                            onChange({
+                              ...params,
+                              destinationCode: ap.code,
+                              originCode:
+                                ap.code === params.originCode
+                                  ? params.destinationCode
+                                  : params.originCode,
+                            });
+                            setOpenDropdown(null);
+                          }}
+                          className={`w-full flex items-center justify-between rounded-xl px-3 py-2 text-start text-xs transition-colors ${
+                            ap.code === params.destinationCode
+                              ? 'bg-amber-400/20 text-amber-200'
                               : 'hover:bg-slate-800/80 text-slate-200'
                           }`}
                         >
@@ -240,119 +346,13 @@ export const FlightSearchBar: React.FC<FlightSearchBarProps> = ({
                 )}
               </AnimatePresence>
             </div>
-
-            {/* Animated Floating Swap Button */}
-            <button
-              type="button"
-              onClick={handleSwap}
-              aria-label="Swap airports"
-              className="hidden sm:flex absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 z-20 h-9 w-9 items-center justify-center rounded-full bg-slate-950 border border-emerald-400/50 text-emerald-300 shadow-lg hover:bg-emerald-500 hover:text-slate-950 transition-colors"
-            >
-              <motion.span
-                animate={{ rotate: swapSpin }}
-                transition={{ type: 'spring', stiffness: 260, damping: 18 }}
-              >
-                <ArrowLeftRight className="h-4 w-4" />
-              </motion.span>
-            </button>
-
-            {/* Destination Selector */}
-            <div className="relative">
-              <button
-                type="button"
-                onClick={() => {
-                  setQuery('');
-                  setOpenDropdown(openDropdown === 'dest' ? null : 'dest');
-                }}
-                className="w-full h-full text-start rounded-2xl bg-slate-900/75 hover:bg-slate-900 border border-slate-700/70 hover:border-emerald-400/50 px-3.5 py-2.5 transition-all"
-              >
-                <div className="flex items-center gap-1.5 text-[11px] text-slate-400">
-                  <PlaneLanding className="h-3.5 w-3.5 text-emerald-400" />
-                  <span>{lang === 'ar' ? 'إلى (الوجهة)' : 'To'}</span>
-                </div>
-                <div className="mt-1 flex items-baseline justify-between gap-2">
-                  <span className="font-bold text-white text-sm sm:text-base truncate">
-                    {lang === 'ar' ? dest.cityAr : dest.cityEn}
-                  </span>
-                  <span className="font-latin text-xs font-extrabold text-emerald-300 bg-emerald-400/15 px-1.5 py-0.5 rounded-md">
-                    {dest.code}
-                  </span>
-                </div>
-                <div className="text-[11px] text-slate-400 truncate mt-0.5">
-                  {lang === 'ar' ? dest.countryAr : dest.countryEn}
-                </div>
-              </button>
-
-              <AnimatePresence>
-                {openDropdown === 'dest' && (
-                  <motion.div
-                    initial={{ opacity: 0, y: 8, scale: 0.98 }}
-                    animate={{ opacity: 1, y: 0, scale: 1 }}
-                    exit={{ opacity: 0, y: 8, scale: 0.98 }}
-                    className="absolute top-full mt-2 end-0 sm:start-0 z-50 w-72 sm:w-80 rounded-2xl glass-panel border-emerald-400/30 p-2.5 shadow-2xl"
-                  >
-                    <input
-                      type="text"
-                      autoFocus
-                      value={query}
-                      onChange={(e) => setQuery(e.target.value)}
-                      placeholder={
-                        lang === 'ar'
-                          ? 'ابحث عن وجهتك: طوكيو، إسطنبول، المالديف...'
-                          : 'Search destination: Tokyo, London, Maldives...'
-                      }
-                      className="w-full rounded-xl bg-slate-950/90 border border-slate-700 px-3 py-2 text-xs text-white placeholder-slate-400 focus:border-emerald-400 focus:outline-none mb-2"
-                    />
-                    <div className="max-h-60 overflow-y-auto space-y-1 pe-1">
-                      {filteredAirports.map((ap) => (
-                        <button
-                          key={ap.code}
-                          type="button"
-                          onClick={() => {
-                            onChange({
-                              ...params,
-                              destinationCode: ap.code,
-                              originCode:
-                                ap.code === params.originCode
-                                  ? params.destinationCode
-                                  : params.originCode,
-                            });
-                            setOpenDropdown(null);
-                          }}
-                          className={`w-full flex items-center justify-between rounded-xl px-3 py-2 text-start text-xs transition-colors ${
-                            ap.code === params.destinationCode
-                              ? 'bg-emerald-500/20 text-emerald-200'
-                              : 'hover:bg-slate-800/80 text-slate-200'
-                          }`}
-                        >
-                          <div className="flex items-center gap-2 min-w-0">
-                            <MapPin className="h-3.5 w-3.5 text-emerald-400 shrink-0" />
-                            <div className="truncate">
-                              <div className="font-bold">
-                                {lang === 'ar' ? ap.cityAr : ap.cityEn}
-                              </div>
-                              <div className="text-[10px] text-slate-400 truncate">
-                                {lang === 'ar' ? ap.countryAr : ap.countryEn}
-                              </div>
-                            </div>
-                          </div>
-                          <span className="font-latin font-bold text-emerald-300 ms-2">
-                            {ap.code}
-                          </span>
-                        </button>
-                      ))}
-                    </div>
-                  </motion.div>
-                )}
-              </AnimatePresence>
-            </div>
           </div>
 
           {/* Dates */}
           <div className="md:col-span-3 grid grid-cols-2 gap-2">
-            <label className="rounded-2xl bg-slate-900/75 hover:bg-slate-900 border border-slate-700/70 hover:border-emerald-400/50 px-3 py-2.5 transition-all cursor-pointer flex flex-col justify-between">
+            <label className="rounded-2xl bg-slate-900/75 hover:bg-slate-900 border border-slate-700/70 hover:border-amber-400/50 px-3 py-2.5 transition-all cursor-pointer flex flex-col justify-between">
               <span className="flex items-center gap-1.5 text-[11px] text-slate-400">
-                <Calendar className="h-3.5 w-3.5 text-sky-400" />
+                <Calendar className="h-3.5 w-3.5 text-blue-400" />
                 {lang === 'ar' ? 'المغادرة' : 'Depart'}
               </span>
               <input
@@ -376,11 +376,11 @@ export const FlightSearchBar: React.FC<FlightSearchBarProps> = ({
               className={`rounded-2xl bg-slate-900/75 border border-slate-700/70 px-3 py-2.5 transition-all flex flex-col justify-between ${
                 params.tripType === 'oneway'
                   ? 'opacity-45 cursor-not-allowed'
-                  : 'hover:bg-slate-900 hover:border-emerald-400/50 cursor-pointer'
+                  : 'hover:bg-slate-900 hover:border-amber-400/50 cursor-pointer'
               }`}
             >
               <span className="flex items-center gap-1.5 text-[11px] text-slate-400">
-                <Calendar className="h-3.5 w-3.5 text-sky-400" />
+                <Calendar className="h-3.5 w-3.5 text-blue-400" />
                 {lang === 'ar' ? 'العودة' : 'Return'}
               </span>
               <input
@@ -399,11 +399,11 @@ export const FlightSearchBar: React.FC<FlightSearchBarProps> = ({
             <button
               type="button"
               onClick={() => setOpenDropdown(openDropdown === 'pax' ? null : 'pax')}
-              className="w-full h-full text-start rounded-2xl bg-slate-900/75 hover:bg-slate-900 border border-slate-700/70 hover:border-emerald-400/50 px-3.5 py-2.5 transition-all flex flex-col justify-between"
+              className="w-full h-full text-start rounded-2xl bg-slate-900/75 hover:bg-slate-900 border border-slate-700/70 hover:border-amber-400/50 px-3.5 py-2.5 transition-all flex flex-col justify-between"
             >
               <div className="flex items-center justify-between text-[11px] text-slate-400">
                 <span className="flex items-center gap-1.5">
-                  <Users className="h-3.5 w-3.5 text-violet-400" />
+                  <Users className="h-3.5 w-3.5 text-indigo-400" />
                   {lang === 'ar' ? 'المسافرون' : 'Travelers'}
                 </span>
                 <ChevronDown className="h-3.5 w-3.5" />
@@ -411,7 +411,7 @@ export const FlightSearchBar: React.FC<FlightSearchBarProps> = ({
               <div className="mt-1 text-sm font-bold text-white truncate">
                 {params.passengers} {lang === 'ar' ? (params.passengers > 1 ? 'مسافرين' : 'مسافر') : params.passengers > 1 ? 'Guests' : 'Guest'}
               </div>
-              <div className="text-[11px] text-emerald-300 truncate">{cabinLabel(params.cabin)}</div>
+              <div className="text-[11px] text-amber-300 truncate">{cabinLabel(params.cabin)}</div>
             </button>
 
             <AnimatePresence>
@@ -420,7 +420,7 @@ export const FlightSearchBar: React.FC<FlightSearchBarProps> = ({
                   initial={{ opacity: 0, y: 8, scale: 0.98 }}
                   animate={{ opacity: 1, y: 0, scale: 1 }}
                   exit={{ opacity: 0, y: 8, scale: 0.98 }}
-                  className="absolute top-full mt-2 end-0 z-50 w-64 rounded-2xl glass-panel border-emerald-400/30 p-4 shadow-2xl space-y-4"
+                  className="absolute top-full mt-2 end-0 z-50 w-64 rounded-2xl glass-panel border-amber-400/35 p-4 shadow-2xl space-y-4"
                 >
                   <div className="flex items-center justify-between">
                     <span className="text-xs font-bold text-white">
@@ -432,7 +432,7 @@ export const FlightSearchBar: React.FC<FlightSearchBarProps> = ({
                         onClick={() =>
                           onChange({ ...params, passengers: Math.max(1, params.passengers - 1) })
                         }
-                        className="h-7 w-7 rounded-full bg-slate-800 text-white hover:bg-emerald-500 hover:text-slate-950 font-bold"
+                        className="h-7 w-7 rounded-full bg-slate-800 text-white hover:bg-amber-400 hover:text-slate-950 font-bold"
                       >
                         -
                       </button>
@@ -444,7 +444,7 @@ export const FlightSearchBar: React.FC<FlightSearchBarProps> = ({
                         onClick={() =>
                           onChange({ ...params, passengers: Math.min(9, params.passengers + 1) })
                         }
-                        className="h-7 w-7 rounded-full bg-slate-800 text-white hover:bg-emerald-500 hover:text-slate-950 font-bold"
+                        className="h-7 w-7 rounded-full bg-slate-800 text-white hover:bg-amber-400 hover:text-slate-950 font-bold"
                       >
                         +
                       </button>
@@ -463,7 +463,7 @@ export const FlightSearchBar: React.FC<FlightSearchBarProps> = ({
                           onClick={() => onChange({ ...params, cabin: c })}
                           className={`rounded-xl px-2.5 py-2 text-[11px] font-bold transition-all border ${
                             params.cabin === c
-                              ? 'bg-emerald-500/20 border-emerald-400 text-emerald-200'
+                              ? 'bg-amber-400/20 border-amber-400 text-amber-200'
                               : 'bg-slate-900/70 border-slate-700/70 text-slate-300 hover:border-slate-500'
                           }`}
                         >
@@ -476,7 +476,7 @@ export const FlightSearchBar: React.FC<FlightSearchBarProps> = ({
                   <button
                     type="button"
                     onClick={() => setOpenDropdown(null)}
-                    className="w-full rounded-xl bg-emerald-500 py-2 text-xs font-extrabold text-slate-950 hover:bg-emerald-400 transition-colors"
+                    className="w-full rounded-xl bg-amber-400 py-2 text-xs font-extrabold text-slate-950 hover:bg-amber-300 transition-colors"
                   >
                     {lang === 'ar' ? 'تأكيد' : 'Done'}
                   </button>
@@ -490,7 +490,7 @@ export const FlightSearchBar: React.FC<FlightSearchBarProps> = ({
             <button
               type="submit"
               disabled={isSearching}
-              className="group relative overflow-hidden w-full h-full min-h-[58px] rounded-2xl bg-gradient-to-r from-emerald-400 via-teal-400 to-sky-400 text-slate-950 font-black text-sm shadow-[0_12px_32px_-8px_rgba(16,185,129,0.7)] hover:shadow-[0_16px_40px_-8px_rgba(16,185,129,0.9)] transition-all active:scale-[0.98] flex items-center justify-center gap-2 px-4"
+              className="group relative overflow-hidden w-full h-full min-h-[58px] rounded-2xl bg-gradient-to-r from-amber-300 via-amber-400 to-yellow-400 text-slate-950 font-black text-sm shadow-[0_12px_32px_-8px_rgba(245,158,11,0.65)] hover:shadow-[0_16px_40px_-8px_rgba(245,158,11,0.85)] transition-all active:scale-[0.98] flex items-center justify-center gap-2 px-4"
             >
               <span className="pointer-events-none absolute inset-0 -translate-x-full bg-gradient-to-r from-transparent via-white/40 to-transparent group-hover:animate-shimmer-sweep" />
               <Search className={`h-4 w-4 ${isSearching ? 'animate-spin' : ''}`} />

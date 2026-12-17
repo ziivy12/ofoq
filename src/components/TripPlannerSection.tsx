@@ -38,7 +38,7 @@ import type {
   TripPlan,
   TripStyle,
 } from '../types/travel';
-import { formatMoney } from '../utils/currency';
+import { CURRENCY_RATES, formatMoney } from '../utils/currency';
 import { TiltCard3D } from './TiltCard3D';
 
 interface TripPlannerSectionProps {
@@ -85,11 +85,11 @@ export const TripPlannerSection: React.FC<TripPlannerSectionProps> = ({
   const [styles, setStyles] = useState<TripStyle[]>(plan.styles);
   const [halalOnly, setHalalOnly] = useState(plan.halalOnly);
 
-  // Custom Activity Form state
+  // Custom Activity Form state (cost entered in currently selected currency)
   const [showAddActivity, setShowAddActivity] = useState(false);
   const [newActTitle, setNewActTitle] = useState('');
   const [newActTime, setNewActTime] = useState('16:30');
-  const [newActCost, setNewActCost] = useState(80);
+  const [newActCost, setNewActCost] = useState(10);
 
   // Custom Packing Item state
   const [newPackText, setNewPackText] = useState('');
@@ -164,6 +164,8 @@ export const TripPlannerSection: React.FC<TripPlannerSectionProps> = ({
   const addCustomActivity = (e: React.FormEvent) => {
     e.preventDefault();
     if (!newActTitle.trim()) return;
+    const rate = CURRENCY_RATES[currency].rateFromSar || 1;
+    const costInSar = Math.round(Math.max(0, Number(newActCost) || 0) / rate);
     const newAct: ItineraryActivity = {
       id: `custom-${Date.now()}`,
       time: newActTime,
@@ -174,9 +176,9 @@ export const TripPlannerSection: React.FC<TripPlannerSectionProps> = ({
       descEn: 'Custom activity added to your personal itinerary.',
       locationAr: dest.cityAr,
       locationEn: dest.cityEn,
-      costSar: Math.max(0, Number(newActCost) || 0),
-      tipAr: 'تم تحديث الميزانية التقديرية تلقائياً!',
-      tipEn: 'Your estimated trip budget updated automatically!',
+      costSar: costInSar,
+      tipAr: 'تم تحديث الميزانية التقديرية تلقائياً.',
+      tipEn: 'Your estimated trip budget updated automatically.',
       category: 'custom',
     };
     const nextDays = plan.days.map((d) =>
@@ -241,8 +243,8 @@ export const TripPlannerSection: React.FC<TripPlannerSectionProps> = ({
 
   const periodColor = (p: ItineraryActivity['period']) => {
     if (p === 'morning') return 'bg-amber-400/15 text-amber-300 border-amber-400/35';
-    if (p === 'afternoon') return 'bg-sky-400/15 text-sky-300 border-sky-400/35';
-    if (p === 'dining') return 'bg-emerald-400/15 text-emerald-300 border-emerald-400/35';
+    if (p === 'afternoon') return 'bg-blue-500/15 text-blue-300 border-blue-400/35';
+    if (p === 'dining') return 'bg-indigo-400/15 text-indigo-200 border-indigo-400/35';
     return 'bg-violet-400/15 text-violet-300 border-violet-400/35';
   };
 
@@ -259,11 +261,11 @@ export const TripPlannerSection: React.FC<TripPlannerSectionProps> = ({
   return (
     <section id="trip-planner" className="space-y-6">
       {/* Section Header + Smart Trip Configurator */}
-      <div className="glass-panel rounded-3xl p-5 sm:p-6 border-sky-400/20 no-print">
+      <div className="glass-panel rounded-3xl p-5 sm:p-6 border-blue-400/20 no-print">
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-5">
           <div>
-            <div className="inline-flex items-center gap-2 rounded-full bg-sky-500/15 border border-sky-400/35 px-3 py-1 text-xs font-bold text-sky-300 mb-2">
-              <Compass className="h-3.5 w-3.5" />
+            <div className="inline-flex items-center gap-2 rounded-full bg-blue-500/15 border border-blue-400/35 px-3 py-1 text-xs font-bold text-blue-200 mb-2">
+              <Compass className="h-3.5 w-3.5 text-amber-400" />
               {lang === 'ar' ? 'مخطط الرحلة الشامل (أ – ي)' : 'Full Trip Planner (A–Z)'}
             </div>
             <h2 className="text-2xl sm:text-3xl font-black text-white">
@@ -274,10 +276,10 @@ export const TripPlannerSection: React.FC<TripPlannerSectionProps> = ({
           </div>
 
           {plan.selectedAirlineAr && (
-            <div className="rounded-2xl bg-emerald-500/15 border border-emerald-400/40 px-4 py-2.5 text-xs">
-              <div className="text-emerald-300 font-bold flex items-center gap-1.5">
+            <div className="rounded-2xl bg-amber-400/15 border border-amber-400/40 px-4 py-2.5 text-xs">
+              <div className="text-amber-300 font-bold flex items-center gap-1.5">
                 <Plane className="h-3.5 w-3.5" />
-                {lang === 'ar' ? 'تذكرتك مرتبطة بالخطة!' : 'Flight Linked to Itinerary!'}
+                {lang === 'ar' ? 'تذكرتك مرتبطة بالخطة' : 'Flight Linked to Itinerary'}
               </div>
               <div className="text-slate-200 mt-0.5">
                 {lang === 'ar' ? plan.selectedAirlineAr : plan.selectedAirlineEn} •{' '}
@@ -299,7 +301,7 @@ export const TripPlannerSection: React.FC<TripPlannerSectionProps> = ({
             <select
               value={destCode}
               onChange={(e) => setDestCode(e.target.value)}
-              className="w-full rounded-xl bg-slate-900/90 border border-slate-700 px-3.5 py-2.5 text-sm font-bold text-white focus:border-emerald-400 focus:outline-none"
+              className="w-full rounded-xl bg-slate-900/90 border border-slate-700 px-3.5 py-2.5 text-sm font-bold text-white focus:border-amber-400 focus:outline-none"
             >
               {AIRPORTS.map((a) => (
                 <option key={a.code} value={a.code}>
@@ -315,7 +317,7 @@ export const TripPlannerSection: React.FC<TripPlannerSectionProps> = ({
           <div className="md:col-span-3">
             <div className="flex items-center justify-between text-xs font-bold text-slate-300 mb-1.5">
               <span>{lang === 'ar' ? 'مدة الرحلة' : 'Duration'}</span>
-              <span className="text-emerald-300 font-latin">
+              <span className="text-amber-300 font-latin">
                 {daysCount} {lang === 'ar' ? 'أيام' : 'Days'}
               </span>
             </div>
@@ -350,7 +352,7 @@ export const TripPlannerSection: React.FC<TripPlannerSectionProps> = ({
                   onClick={() => setBudgetTier(t.id)}
                   className={`rounded-xl py-2.5 text-xs font-bold border transition-all ${
                     budgetTier === t.id
-                      ? 'bg-emerald-500/20 border-emerald-400 text-emerald-200'
+                      ? 'bg-amber-400/20 border-amber-400 text-amber-200'
                       : 'bg-slate-900/75 border-slate-800 text-slate-300 hover:border-slate-600'
                   }`}
                 >
@@ -370,7 +372,7 @@ export const TripPlannerSection: React.FC<TripPlannerSectionProps> = ({
                 <button
                   type="button"
                   onClick={() => setTravelers((t) => Math.max(1, t - 1))}
-                  className="h-6 w-6 rounded-lg bg-slate-800 text-white hover:bg-emerald-500 hover:text-slate-950 font-bold text-xs"
+                  className="h-6 w-6 rounded-lg bg-slate-800 text-white hover:bg-amber-400 hover:text-slate-950 font-bold text-xs"
                 >
                   -
                 </button>
@@ -378,7 +380,7 @@ export const TripPlannerSection: React.FC<TripPlannerSectionProps> = ({
                 <button
                   type="button"
                   onClick={() => setTravelers((t) => Math.min(10, t + 1))}
-                  className="h-6 w-6 rounded-lg bg-slate-800 text-white hover:bg-emerald-500 hover:text-slate-950 font-bold text-xs"
+                  className="h-6 w-6 rounded-lg bg-slate-800 text-white hover:bg-amber-400 hover:text-slate-950 font-bold text-xs"
                 >
                   +
                 </button>
@@ -389,7 +391,7 @@ export const TripPlannerSection: React.FC<TripPlannerSectionProps> = ({
               type="button"
               onClick={handleRebuildPlan}
               disabled={isGenerating}
-              className="flex-1 self-end h-[44px] rounded-xl bg-gradient-to-r from-sky-400 via-emerald-400 to-teal-400 text-slate-950 font-black text-xs sm:text-sm shadow-[0_10px_28px_-6px_rgba(16,185,129,0.65)] hover:brightness-110 transition-all flex items-center justify-center gap-1.5 px-3"
+              className="flex-1 self-end h-[44px] rounded-xl bg-gradient-to-r from-amber-300 via-amber-400 to-yellow-400 text-slate-950 font-black text-xs sm:text-sm shadow-[0_10px_28px_-6px_rgba(245,158,11,0.55)] hover:brightness-110 transition-all flex items-center justify-center gap-1.5 px-3"
             >
               <Sparkles className={`h-4 w-4 ${isGenerating ? 'animate-spin' : ''}`} />
               <span>{lang === 'ar' ? 'ابنِ الخطة' : 'Build Plan'}</span>
@@ -412,7 +414,7 @@ export const TripPlannerSection: React.FC<TripPlannerSectionProps> = ({
                   onClick={() => toggleStyle(opt.id)}
                   className={`rounded-full px-3.5 py-1.5 text-xs font-bold border transition-all ${
                     selected
-                      ? 'bg-sky-500/20 border-sky-400 text-sky-100 shadow-sm'
+                      ? 'bg-blue-500/20 border-blue-400 text-blue-100 shadow-sm'
                       : 'bg-slate-900/60 border-slate-800 text-slate-300 hover:border-slate-600'
                   }`}
                 >
@@ -422,19 +424,19 @@ export const TripPlannerSection: React.FC<TripPlannerSectionProps> = ({
             })}
           </div>
 
-          <label className="inline-flex items-center gap-2 rounded-full bg-emerald-500/10 border border-emerald-400/35 px-3.5 py-1.5 text-xs font-bold text-emerald-200 cursor-pointer">
+          <label className="inline-flex items-center gap-2 rounded-full bg-amber-400/10 border border-amber-400/35 px-3.5 py-1.5 text-xs font-bold text-amber-200 cursor-pointer">
             <input
               type="checkbox"
               checked={halalOnly}
               onChange={(e) => setHalalOnly(e.target.checked)}
-              className="accent-emerald-400 h-3.5 w-3.5"
+              className="accent-amber-400 h-3.5 w-3.5"
             />
             <span>{lang === 'ar' ? 'أولوية المطاعم الحلال 100%' : '100% Halal Dining Priority'}</span>
           </label>
         </div>
       </div>
 
-      {/* Animated AI Blueprint Loading State OR Complete A-to-Z Plan */}
+      {/* Loading State OR Complete A-to-Z Plan */}
       <AnimatePresence mode="wait">
         {isGenerating ? (
           <motion.div
@@ -442,9 +444,9 @@ export const TripPlannerSection: React.FC<TripPlannerSectionProps> = ({
             initial={{ opacity: 0, scale: 0.98 }}
             animate={{ opacity: 1, scale: 1 }}
             exit={{ opacity: 0, scale: 0.98 }}
-            className="glass-panel rounded-3xl p-10 text-center space-y-4 border-emerald-400/30"
+            className="glass-panel rounded-3xl p-10 text-center space-y-4 border-amber-400/30"
           >
-            <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-2xl bg-emerald-500/20 border border-emerald-400/50 text-emerald-300">
+            <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-2xl bg-amber-400/20 border border-amber-400/50 text-amber-300">
               <Compass className="h-8 w-8 animate-spin" />
             </div>
             <h3 className="text-xl font-black text-white">
@@ -476,14 +478,14 @@ export const TripPlannerSection: React.FC<TripPlannerSectionProps> = ({
                 />
               )}
               <div
-                className={`absolute inset-0 bg-gradient-to-t from-[#030712] via-[#050d1f]/80 to-transparent`}
+                className={`absolute inset-0 bg-gradient-to-t from-[#050814] via-[#060c20]/80 to-transparent`}
               />
               <div className={`absolute inset-0 bg-gradient-to-br ${dest.heroGradient} opacity-75`} />
 
               <div className="relative z-10 flex flex-col lg:flex-row lg:items-end justify-between gap-5">
                 <div className="space-y-2 max-w-2xl">
                   <div className="flex flex-wrap items-center gap-2 text-xs">
-                    <span className="rounded-full bg-emerald-400/20 border border-emerald-400/40 px-3 py-1 font-bold text-emerald-200">
+                    <span className="rounded-full bg-amber-400/20 border border-amber-400/45 px-3 py-1 font-bold text-amber-200">
                       {lang === 'ar'
                         ? `${plan.daysCount} أيام • ${plan.travelers} ${plan.travelers > 1 ? 'مسافرين' : 'مسافر'}`
                         : `${plan.daysCount} Days • ${plan.travelers} Travelers`}
@@ -506,7 +508,7 @@ export const TripPlannerSection: React.FC<TripPlannerSectionProps> = ({
 
                 {/* Live Budget Pill + Export Actions */}
                 <div className="flex flex-col sm:items-end gap-3">
-                  <div className="rounded-2xl bg-slate-950/80 backdrop-blur-md border border-emerald-400/40 px-4 py-3 text-start sm:text-end">
+                  <div className="rounded-2xl bg-slate-950/80 backdrop-blur-md border border-amber-400/40 px-4 py-3 text-start sm:text-end">
                     <div className="text-[11px] text-slate-400">
                       {lang === 'ar'
                         ? 'التكلفة الإجمالية التقديرية (طيران + فندق + مصاريف)'
@@ -515,7 +517,7 @@ export const TripPlannerSection: React.FC<TripPlannerSectionProps> = ({
                     <div className="font-latin text-2xl sm:text-3xl font-black text-gradient-aurora">
                       {formatMoney(budget.grandTotal, currency, lang)}
                     </div>
-                    <div className="text-[11px] text-emerald-300 font-latin">
+                    <div className="text-[11px] text-amber-300 font-latin">
                       {formatMoney(budget.perPerson, currency, lang)}{' '}
                       {lang === 'ar' ? '/ للشخص' : '/ per person'}
                     </div>
@@ -527,8 +529,8 @@ export const TripPlannerSection: React.FC<TripPlannerSectionProps> = ({
                       onClick={() => onSavePlan(plan)}
                       className={`inline-flex items-center gap-1.5 rounded-xl px-3.5 py-2 text-xs font-bold border transition-all ${
                         isPlanSaved
-                          ? 'bg-emerald-500/25 border-emerald-400 text-emerald-200'
-                          : 'bg-slate-900/85 border-slate-700 hover:border-emerald-400 text-white'
+                          ? 'bg-amber-400/25 border-amber-400 text-amber-200'
+                          : 'bg-slate-900/85 border-slate-700 hover:border-amber-400 text-white'
                       }`}
                     >
                       {isPlanSaved ? (
@@ -550,12 +552,12 @@ export const TripPlannerSection: React.FC<TripPlannerSectionProps> = ({
                     <button
                       type="button"
                       onClick={handleCopySummary}
-                      className="inline-flex items-center gap-1.5 rounded-xl bg-slate-900/85 border border-slate-700 hover:border-sky-400 px-3.5 py-2 text-xs font-bold text-slate-100 transition-all"
+                      className="inline-flex items-center gap-1.5 rounded-xl bg-slate-900/85 border border-slate-700 hover:border-blue-400 px-3.5 py-2 text-xs font-bold text-slate-100 transition-all"
                     >
                       {copiedToast ? (
-                        <Check className="h-3.5 w-3.5 text-emerald-400" />
+                        <Check className="h-3.5 w-3.5 text-amber-400" />
                       ) : (
-                        <Copy className="h-3.5 w-3.5 text-sky-400" />
+                        <Copy className="h-3.5 w-3.5 text-blue-400" />
                       )}
                       <span>
                         {copiedToast
@@ -606,11 +608,11 @@ export const TripPlannerSection: React.FC<TripPlannerSectionProps> = ({
                     onClick={() => setActiveTab(tab.id)}
                     className={`shrink-0 inline-flex items-center gap-2 rounded-2xl px-4 py-2.5 text-xs sm:text-sm font-bold border transition-all ${
                       active
-                        ? 'bg-gradient-to-r from-emerald-500/25 to-sky-500/20 border-emerald-400/70 text-white shadow-[0_8px_24px_-8px_rgba(16,185,129,0.5)]'
+                        ? 'bg-gradient-to-r from-amber-400/22 to-blue-600/20 border-amber-400/75 text-white shadow-[0_8px_24px_-8px_rgba(245,158,11,0.45)]'
                         : 'glass-card text-slate-300 hover:text-white hover:border-slate-600'
                     }`}
                   >
-                    <Icon className={`h-4 w-4 ${active ? 'text-emerald-300' : 'text-slate-400'}`} />
+                    <Icon className={`h-4 w-4 ${active ? 'text-amber-300' : 'text-slate-400'}`} />
                     <span>{lang === 'ar' ? tab.ar : tab.en}</span>
                   </button>
                 );
@@ -631,8 +633,8 @@ export const TripPlannerSection: React.FC<TripPlannerSectionProps> = ({
                         onClick={() => setActiveDay(d.dayNumber)}
                         className={`shrink-0 rounded-2xl px-4 py-2.5 text-start border transition-all ${
                           isAct
-                            ? 'bg-emerald-500 text-slate-950 border-emerald-300 font-black shadow-lg shadow-emerald-500/25'
-                            : 'glass-card text-slate-300 hover:border-emerald-400/50 hover:text-white'
+                            ? 'bg-amber-400 text-slate-950 border-amber-300 font-black shadow-lg shadow-amber-500/25'
+                            : 'glass-card text-slate-300 hover:border-amber-400/50 hover:text-white'
                         }`}
                       >
                         <div className="text-xs font-extrabold">
@@ -654,7 +656,7 @@ export const TripPlannerSection: React.FC<TripPlannerSectionProps> = ({
                 <div className="glass-card rounded-3xl p-5 space-y-5">
                   <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-800 pb-4">
                     <div>
-                      <span className="text-xs font-bold text-emerald-400">
+                      <span className="text-xs font-bold text-amber-400">
                         {lang === 'ar'
                           ? `اليوم ${currentDayObj.dayNumber} من ${plan.daysCount} • ${currentDayObj.dateLabel}`
                           : `Day ${currentDayObj.dayNumber} of ${plan.daysCount} • ${currentDayObj.dateLabel}`}
@@ -667,7 +669,7 @@ export const TripPlannerSection: React.FC<TripPlannerSectionProps> = ({
                     <button
                       type="button"
                       onClick={() => setShowAddActivity((v) => !v)}
-                      className="no-print inline-flex items-center gap-1.5 rounded-xl bg-sky-500/15 border border-sky-400/45 px-3.5 py-2 text-xs font-bold text-sky-200 hover:bg-sky-500/25 transition-all"
+                      className="no-print inline-flex items-center gap-1.5 rounded-xl bg-blue-500/15 border border-blue-400/45 px-3.5 py-2 text-xs font-bold text-blue-200 hover:bg-blue-500/25 transition-all"
                     >
                       <Plus className="h-4 w-4" />
                       <span>{lang === 'ar' ? 'أضف نشاطاً مخصصاً' : 'Add Custom Activity'}</span>
@@ -682,7 +684,7 @@ export const TripPlannerSection: React.FC<TripPlannerSectionProps> = ({
                         animate={{ opacity: 1, height: 'auto' }}
                         exit={{ opacity: 0, height: 0 }}
                         onSubmit={addCustomActivity}
-                        className="overflow-hidden rounded-2xl bg-slate-900/90 border border-sky-400/35 p-4 grid grid-cols-1 sm:grid-cols-12 gap-3 items-end"
+                        className="overflow-hidden rounded-2xl bg-slate-900/90 border border-blue-400/35 p-4 grid grid-cols-1 sm:grid-cols-12 gap-3 items-end"
                       >
                         <div className="sm:col-span-6">
                           <label className="text-[11px] text-slate-400 block mb-1">
@@ -698,7 +700,7 @@ export const TripPlannerSection: React.FC<TripPlannerSectionProps> = ({
                                 ? 'مثال: قهوة مختصة على الإطلالة أو زيارة سوق محلي...'
                                 : 'e.g., Rooftop coffee break or local boutique visit...'
                             }
-                            className="w-full rounded-xl bg-slate-950 border border-slate-700 px-3 py-2 text-xs text-white focus:border-sky-400 focus:outline-none"
+                            className="w-full rounded-xl bg-slate-950 border border-slate-700 px-3 py-2 text-xs text-white focus:border-blue-400 focus:outline-none"
                           />
                         </div>
                         <div className="sm:col-span-2">
@@ -714,7 +716,9 @@ export const TripPlannerSection: React.FC<TripPlannerSectionProps> = ({
                         </div>
                         <div className="sm:col-span-2">
                           <label className="text-[11px] text-slate-400 block mb-1">
-                            {lang === 'ar' ? 'التكلفة (ر.س)' : 'Est. Cost (SAR)'}
+                            {lang === 'ar'
+                              ? `التكلفة (${CURRENCY_RATES[currency].symbolAr})`
+                              : `Est. Cost (${currency})`}
                           </label>
                           <input
                             type="number"
@@ -727,7 +731,7 @@ export const TripPlannerSection: React.FC<TripPlannerSectionProps> = ({
                         <div className="sm:col-span-2">
                           <button
                             type="submit"
-                            className="w-full rounded-xl bg-sky-400 hover:bg-sky-300 py-2 text-xs font-black text-slate-950"
+                            className="w-full rounded-xl bg-amber-400 hover:bg-amber-300 py-2 text-xs font-black text-slate-950"
                           >
                             {lang === 'ar' ? 'إضافة' : 'Add'}
                           </button>
@@ -737,7 +741,7 @@ export const TripPlannerSection: React.FC<TripPlannerSectionProps> = ({
                   </AnimatePresence>
 
                   {/* Vertical Glowing Timeline */}
-                  <div className="relative space-y-4 ps-4 sm:ps-6 before:absolute before:top-2 before:bottom-2 before:start-1.5 before:w-0.5 before:bg-gradient-to-b before:from-emerald-400 before:via-sky-400 before:to-violet-400/30">
+                  <div className="relative space-y-4 ps-4 sm:ps-6 before:absolute before:top-2 before:bottom-2 before:start-1.5 before:w-0.5 before:bg-gradient-to-b before:from-amber-400 before:via-blue-500 before:to-indigo-500/30">
                     {currentDayObj.activities.map((act, idx) => (
                       <motion.div
                         key={act.id}
@@ -746,14 +750,14 @@ export const TripPlannerSection: React.FC<TripPlannerSectionProps> = ({
                         transition={{ delay: idx * 0.06 }}
                         className={`relative rounded-2xl p-4 border transition-all ${
                           act.completed
-                            ? 'bg-emerald-500/8 border-emerald-500/35 opacity-75'
+                            ? 'bg-amber-400/8 border-amber-400/35 opacity-75'
                             : 'bg-slate-900/75 border-slate-800 hover:border-slate-600'
                         }`}
                       >
                         {/* Timeline node dot */}
                         <span
-                          className={`absolute top-5 -start-[23px] sm:-start-[31px] h-3.5 w-3.5 rounded-full border-2 border-[#030712] ${
-                            act.completed ? 'bg-emerald-400' : 'bg-sky-400'
+                          className={`absolute top-5 -start-[23px] sm:-start-[31px] h-3.5 w-3.5 rounded-full border-2 border-[#050814] ${
+                            act.completed ? 'bg-amber-400' : 'bg-blue-400'
                           }`}
                         />
 
@@ -771,7 +775,7 @@ export const TripPlannerSection: React.FC<TripPlannerSectionProps> = ({
                                 {periodLabel(act.period)}
                               </span>
                               {act.halalFriendly && (
-                                <span className="inline-flex items-center gap-1 rounded-full bg-emerald-500/15 border border-emerald-400/40 px-2 py-0.5 text-[10px] font-bold text-emerald-300">
+                                <span className="inline-flex items-center gap-1 rounded-full bg-amber-400/15 border border-amber-400/40 px-2 py-0.5 text-[10px] font-bold text-amber-200">
                                   <Utensils className="h-2.5 w-2.5" />
                                   {lang === 'ar' ? 'حلال موثوق' : 'Halal Friendly'}
                                 </span>
@@ -791,7 +795,7 @@ export const TripPlannerSection: React.FC<TripPlannerSectionProps> = ({
 
                             <div className="flex flex-wrap items-center gap-3 pt-1 text-[11px] text-slate-400">
                               <span className="flex items-center gap-1">
-                                <MapPin className="h-3.5 w-3.5 text-emerald-400" />
+                                <MapPin className="h-3.5 w-3.5 text-blue-400" />
                                 {lang === 'ar' ? act.locationAr : act.locationEn}
                               </span>
                               <span className="font-latin font-bold text-amber-300">
@@ -817,8 +821,8 @@ export const TripPlannerSection: React.FC<TripPlannerSectionProps> = ({
                               title={lang === 'ar' ? 'تم التنفيذ' : 'Mark Done'}
                               className={`h-8 w-8 rounded-xl border flex items-center justify-center transition-colors ${
                                 act.completed
-                                  ? 'bg-emerald-500 text-slate-950 border-emerald-400'
-                                  : 'bg-slate-900 border-slate-700 text-slate-400 hover:border-emerald-400 hover:text-emerald-300'
+                                  ? 'bg-amber-400 text-slate-950 border-amber-300'
+                                  : 'bg-slate-900 border-slate-700 text-slate-400 hover:border-amber-400 hover:text-amber-300'
                               }`}
                             >
                               <Check className="h-4 w-4" />
@@ -872,9 +876,9 @@ export const TripPlannerSection: React.FC<TripPlannerSectionProps> = ({
                   {/* Segmented Bar */}
                   <div className="h-4 w-full rounded-full overflow-hidden flex bg-slate-900">
                     {[
-                      { val: budget.flightsTotal, cls: 'bg-emerald-400' },
-                      { val: budget.hotelsTotal, cls: 'bg-sky-400' },
-                      { val: budget.foodTotal, cls: 'bg-amber-400' },
+                      { val: budget.flightsTotal, cls: 'bg-amber-400' },
+                      { val: budget.hotelsTotal, cls: 'bg-blue-500' },
+                      { val: budget.foodTotal, cls: 'bg-indigo-400' },
                       { val: budget.activitiesTotal, cls: 'bg-violet-400' },
                       { val: budget.transportTotal, cls: 'bg-rose-400' },
                     ].map((seg, idx) => (
@@ -891,9 +895,9 @@ export const TripPlannerSection: React.FC<TripPlannerSectionProps> = ({
                   {/* Category Cards */}
                   <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3">
                     {[
-                      { labelAr: 'تذاكر الطيران', labelEn: 'Flights', val: budget.flightsTotal, dot: 'bg-emerald-400' },
-                      { labelAr: 'الفندق والإقامة', labelEn: 'Hotels', val: budget.hotelsTotal, dot: 'bg-sky-400' },
-                      { labelAr: 'المطاعم والمقاهي', labelEn: 'Food & Cafés', val: budget.foodTotal, dot: 'bg-amber-400' },
+                      { labelAr: 'تذاكر الطيران', labelEn: 'Flights', val: budget.flightsTotal, dot: 'bg-amber-400' },
+                      { labelAr: 'الفندق والإقامة', labelEn: 'Hotels', val: budget.hotelsTotal, dot: 'bg-blue-500' },
+                      { labelAr: 'المطاعم والمقاهي', labelEn: 'Food & Cafés', val: budget.foodTotal, dot: 'bg-indigo-400' },
                       { labelAr: 'الأنشطة والتذاكر', labelEn: 'Activities', val: budget.activitiesTotal, dot: 'bg-violet-400' },
                       { labelAr: 'المطار والمواصلات', labelEn: 'Transport', val: budget.transportTotal, dot: 'bg-rose-400' },
                     ].map((cat) => (
@@ -933,7 +937,7 @@ export const TripPlannerSection: React.FC<TripPlannerSectionProps> = ({
                           <div
                             className={`h-full rounded-3xl p-5 border flex flex-col justify-between gap-4 transition-all ${
                               selected
-                                ? 'bg-gradient-to-b from-emerald-500/18 to-slate-950/90 border-emerald-400 shadow-[0_18px_40px_-15px_rgba(16,185,129,0.45)]'
+                                ? 'bg-gradient-to-b from-amber-400/18 to-slate-950/90 border-amber-400 shadow-[0_18px_40px_-15px_rgba(245,158,11,0.4)]'
                                 : 'glass-card hover:border-slate-600'
                             }`}
                           >
@@ -944,8 +948,8 @@ export const TripPlannerSection: React.FC<TripPlannerSectionProps> = ({
                                     h.tier === 'luxury'
                                       ? 'bg-amber-400/20 text-amber-300 border border-amber-400/40'
                                       : h.tier === 'comfort'
-                                      ? 'bg-sky-400/20 text-sky-300 border border-sky-400/40'
-                                      : 'bg-emerald-400/20 text-emerald-300 border border-emerald-400/40'
+                                      ? 'bg-blue-500/20 text-blue-300 border border-blue-400/40'
+                                      : 'bg-indigo-400/20 text-indigo-200 border border-indigo-400/40'
                                   }`}
                                 >
                                   {h.tier === 'budget'
@@ -971,12 +975,12 @@ export const TripPlannerSection: React.FC<TripPlannerSectionProps> = ({
                                   {lang === 'ar' ? h.nameAr : h.nameEn}
                                 </h5>
                                 <p className="text-xs text-slate-400 flex items-center gap-1 mt-0.5">
-                                  <MapPin className="h-3 w-3 text-emerald-400 shrink-0" />
+                                  <MapPin className="h-3 w-3 text-amber-400 shrink-0" />
                                   {lang === 'ar' ? h.areaAr : h.areaEn}
                                 </p>
                               </div>
 
-                              <p className="text-xs text-emerald-200/90 bg-slate-900/70 rounded-xl p-2.5">
+                              <p className="text-xs text-blue-100/90 bg-slate-900/70 rounded-xl p-2.5">
                                 {lang === 'ar' ? h.highlightAr : h.highlightEn}
                               </p>
 
@@ -1015,8 +1019,8 @@ export const TripPlannerSection: React.FC<TripPlannerSectionProps> = ({
                                 onClick={() => onUpdatePlan({ ...plan, selectedHotelId: h.id })}
                                 className={`rounded-xl px-3.5 py-2 text-xs font-black transition-all ${
                                   selected
-                                    ? 'bg-emerald-400 text-slate-950'
-                                    : 'bg-slate-800 text-white hover:bg-emerald-500 hover:text-slate-950'
+                                    ? 'bg-amber-400 text-slate-950'
+                                    : 'bg-slate-800 text-white hover:bg-amber-400 hover:text-slate-950'
                                 }`}
                               >
                                 {selected
@@ -1041,7 +1045,7 @@ export const TripPlannerSection: React.FC<TripPlannerSectionProps> = ({
             {activeTab === 'transport' && (
               <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
                 <div className="glass-card rounded-3xl p-5 space-y-3">
-                  <div className="h-11 w-11 rounded-2xl bg-emerald-500/20 border border-emerald-400/40 flex items-center justify-center text-emerald-300">
+                  <div className="h-11 w-11 rounded-2xl bg-amber-400/20 border border-amber-400/40 flex items-center justify-center text-amber-300">
                     <Plane className="h-5 w-5" />
                   </div>
                   <h4 className="text-base font-black text-white">
@@ -1050,7 +1054,7 @@ export const TripPlannerSection: React.FC<TripPlannerSectionProps> = ({
                   <p className="text-xs text-slate-300 leading-relaxed">
                     {lang === 'ar' ? dest.airportTransferAr : dest.airportTransferEn}
                   </p>
-                  <div className="rounded-xl bg-slate-900/80 border border-slate-800 px-3 py-2 text-xs font-bold text-emerald-300 font-latin">
+                  <div className="rounded-xl bg-slate-900/80 border border-slate-800 px-3 py-2 text-xs font-bold text-amber-300 font-latin">
                     {lang === 'ar' ? 'التكلفة المتوقعة:' : 'Estimated fare:'}{' '}
                     {formatMoney(dest.airportTransferCostSar, currency, lang)}
                   </div>
@@ -1095,8 +1099,8 @@ export const TripPlannerSection: React.FC<TripPlannerSectionProps> = ({
             {activeTab === 'essentials' && (
               <div className="space-y-4">
                 <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
-                  <div className="glass-card rounded-2xl p-4 space-y-2 border-emerald-500/25">
-                    <div className="flex items-center gap-2 text-emerald-300 text-xs font-bold">
+                  <div className="glass-card rounded-2xl p-4 space-y-2 border-blue-500/30">
+                    <div className="flex items-center gap-2 text-blue-300 text-xs font-bold">
                       <ShieldCheck className="h-4 w-4" />
                       {lang === 'ar' ? 'التأشيرة والدخول' : 'Visa & Entry'}
                     </div>
@@ -1131,7 +1135,7 @@ export const TripPlannerSection: React.FC<TripPlannerSectionProps> = ({
                   </div>
 
                   <div className="glass-card rounded-2xl p-4 space-y-2">
-                    <div className="flex items-center gap-2 text-teal-300 text-xs font-bold">
+                    <div className="flex items-center gap-2 text-indigo-300 text-xs font-bold">
                       <ThermometerSun className="h-4 w-4" />
                       {lang === 'ar' ? 'الطقس وأفضل موسم' : 'Weather & Best Season'}
                     </div>
@@ -1160,7 +1164,7 @@ export const TripPlannerSection: React.FC<TripPlannerSectionProps> = ({
                         <div className="text-[11px] text-slate-400">
                           {lang === 'ar' ? ph.meaningAr : ph.meaningEn}
                         </div>
-                        <div className="text-base font-black text-emerald-300 mt-1">
+                        <div className="text-base font-black text-amber-300 mt-1">
                           {ph.local}
                         </div>
                         <div className="text-xs text-slate-300 mt-0.5">{ph.pronunciation}</div>
@@ -1177,7 +1181,7 @@ export const TripPlannerSection: React.FC<TripPlannerSectionProps> = ({
                 <div className="flex flex-wrap items-center justify-between gap-4">
                   <div>
                     <h4 className="text-lg font-black text-white flex items-center gap-2">
-                      <Backpack className="h-5 w-5 text-emerald-400" />
+                      <Backpack className="h-5 w-5 text-amber-400" />
                       {lang === 'ar'
                         ? `قائمة تجهيز الشنطة الذكية لـ ${dest.cityAr}`
                         : `Smart Packing Checklist for ${dest.cityEn}`}
@@ -1193,10 +1197,10 @@ export const TripPlannerSection: React.FC<TripPlannerSectionProps> = ({
                     <div className="flex-1 h-2.5 rounded-full bg-slate-800 overflow-hidden">
                       <motion.div
                         animate={{ width: `${packingStats.pct}%` }}
-                        className="h-full bg-gradient-to-r from-emerald-400 to-sky-400"
+                        className="h-full bg-gradient-to-r from-amber-400 to-blue-500"
                       />
                     </div>
-                    <span className="font-latin text-sm font-black text-emerald-300">
+                    <span className="font-latin text-sm font-black text-amber-300">
                       {packingStats.pct}%
                     </span>
                   </div>
@@ -1213,11 +1217,11 @@ export const TripPlannerSection: React.FC<TripPlannerSectionProps> = ({
                         ? 'أضف غرضاً خاصاً لقائمتك (مثال: كاميرا، نظارة شمسية)...'
                         : 'Add a personal item to pack...'
                     }
-                    className="flex-1 rounded-xl bg-slate-900/90 border border-slate-700 px-3.5 py-2 text-xs text-white focus:border-emerald-400 focus:outline-none"
+                    className="flex-1 rounded-xl bg-slate-900/90 border border-slate-700 px-3.5 py-2 text-xs text-white focus:border-amber-400 focus:outline-none"
                   />
                   <button
                     type="submit"
-                    className="rounded-xl bg-emerald-400 hover:bg-emerald-300 px-4 py-2 text-xs font-black text-slate-950"
+                    className="rounded-xl bg-amber-400 hover:bg-amber-300 px-4 py-2 text-xs font-black text-slate-950"
                   >
                     {lang === 'ar' ? '+ إضافة' : '+ Add'}
                   </button>
@@ -1232,13 +1236,13 @@ export const TripPlannerSection: React.FC<TripPlannerSectionProps> = ({
                       onClick={() => togglePackItem(item.id)}
                       className={`flex items-center gap-3 rounded-2xl p-3.5 text-start border transition-all ${
                         item.checked
-                          ? 'bg-emerald-500/12 border-emerald-400/45 text-slate-300'
+                          ? 'bg-amber-400/12 border-amber-400/45 text-slate-300'
                           : 'bg-slate-900/70 border-slate-800 text-white hover:border-slate-600'
                       }`}
                     >
                       <CheckCircle2
                         className={`h-5 w-5 shrink-0 transition-colors ${
-                          item.checked ? 'text-emerald-400' : 'text-slate-600'
+                          item.checked ? 'text-amber-400' : 'text-slate-600'
                         }`}
                       />
                       <span

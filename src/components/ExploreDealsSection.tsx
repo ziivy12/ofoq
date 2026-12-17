@@ -66,7 +66,7 @@ export const ExploreDealsSection: React.FC<ExploreDealsSectionProps> = ({
   return (
     <section id="explore-deals" className="space-y-6">
       {/* Interactive 3D Budget Explorer Header + Globe */}
-      <div className="glass-panel rounded-3xl p-5 sm:p-6 border-emerald-400/20">
+      <div className="glass-panel rounded-3xl p-5 sm:p-6 border-amber-400/20">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
           <div className="lg:col-span-5 space-y-4">
             <div className="inline-flex items-center gap-2 rounded-full bg-amber-400/15 border border-amber-400/35 px-3 py-1 text-xs font-bold text-amber-300">
@@ -90,10 +90,10 @@ export const ExploreDealsSection: React.FC<ExploreDealsSectionProps> = ({
             <div className="rounded-2xl bg-slate-900/80 border border-slate-700/70 p-4 space-y-2.5">
               <div className="flex items-center justify-between text-xs font-bold">
                 <span className="text-slate-300 flex items-center gap-1.5">
-                  <SlidersHorizontal className="h-3.5 w-3.5 text-emerald-400" />
+                  <SlidersHorizontal className="h-3.5 w-3.5 text-amber-400" />
                   {lang === 'ar' ? 'أقصى ميزانية لتذكرة الذهاب والعودة' : 'Max Round-Trip Ticket Budget'}
                 </span>
-                <span className="font-latin text-base font-black text-emerald-300">
+                <span className="font-latin text-base font-black text-amber-300">
                   {formatMoney(maxBudgetSar, currency, lang)}
                 </span>
               </div>
@@ -108,7 +108,7 @@ export const ExploreDealsSection: React.FC<ExploreDealsSectionProps> = ({
               />
               <div className="flex justify-between text-[11px] text-slate-400 font-latin">
                 <span>{formatMoney(700, currency, lang)}</span>
-                <span className="text-emerald-300 font-bold">
+                <span className="text-blue-300 font-bold">
                   {filteredDeals.length}{' '}
                   {lang === 'ar' ? 'وجهة ضمن ميزانيتك' : 'destinations in budget'}
                 </span>
@@ -131,7 +131,7 @@ export const ExploreDealsSection: React.FC<ExploreDealsSectionProps> = ({
                   onClick={() => setRegionFilter(reg.id)}
                   className={`rounded-full px-3 py-1.5 text-xs font-bold border transition-all ${
                     regionFilter === reg.id
-                      ? 'bg-emerald-500/20 border-emerald-400 text-emerald-200'
+                      ? 'bg-amber-400/20 border-amber-400 text-amber-200'
                       : 'bg-slate-900/70 border-slate-800 text-slate-300 hover:border-slate-600'
                   }`}
                 >
@@ -169,10 +169,7 @@ export const ExploreDealsSection: React.FC<ExploreDealsSectionProps> = ({
               transition={{ delay: Math.min(idx * 0.05, 0.35) }}
             >
               <TiltCard3D maxTilt={8} className="rounded-3xl h-full">
-                <div
-                  onMouseEnter={() => onGlobeFocus(deal.destinationCode)}
-                  className="h-full rounded-3xl glass-card overflow-hidden border-slate-700/60 hover:border-emerald-400/60 transition-all flex flex-col justify-between"
-                >
+                <div className="h-full rounded-3xl glass-card overflow-hidden border-slate-700/60 hover:border-amber-400/60 transition-all flex flex-col justify-between">
                   {/* Visual Cover */}
                   <div className="relative h-44 overflow-hidden">
                     {!brokenImages[ap.code] && (
@@ -186,7 +183,7 @@ export const ExploreDealsSection: React.FC<ExploreDealsSectionProps> = ({
                       />
                     )}
                     <div
-                      className={`absolute inset-0 bg-gradient-to-t from-[#050d1e] via-[#050d1e]/40 to-transparent`}
+                      className={`absolute inset-0 bg-gradient-to-t from-[#050814] via-[#050814]/40 to-transparent`}
                     />
                     <div
                       className={`absolute inset-0 bg-gradient-to-br ${ap.heroGradient} opacity-45`}
@@ -198,7 +195,7 @@ export const ExploreDealsSection: React.FC<ExploreDealsSectionProps> = ({
                         <Flame className="h-3 w-3" />
                         -{deal.discountPercent}%
                       </span>
-                      <span className="rounded-full bg-slate-950/80 backdrop-blur-md border border-slate-600/60 px-2.5 py-1 text-[11px] font-bold text-emerald-300 font-latin">
+                      <span className="rounded-full bg-slate-950/80 backdrop-blur-md border border-slate-600/60 px-2.5 py-1 text-[11px] font-bold text-blue-200 font-latin">
                         {ap.code} • {formatDuration(deal.flightTimeMin, lang)}
                       </span>
                     </div>
@@ -216,7 +213,7 @@ export const ExploreDealsSection: React.FC<ExploreDealsSectionProps> = ({
                         <div className="text-[10px] text-slate-300">
                           {lang === 'ar' ? 'تبدأ من' : 'From'}
                         </div>
-                        <div className="font-latin text-xl font-black text-emerald-300">
+                        <div className="font-latin text-xl font-black text-amber-300">
                           {formatMoney(deal.cheapestRoundTripSar, currency, lang)}
                         </div>
                       </div>
@@ -230,11 +227,11 @@ export const ExploreDealsSection: React.FC<ExploreDealsSectionProps> = ({
                         {lang === 'ar' ? ap.taglineAr : ap.taglineEn}
                       </p>
                       <div className="flex flex-wrap items-center gap-2 text-[11px]">
-                        <span className="rounded-lg bg-emerald-500/12 border border-emerald-400/30 px-2 py-0.5 text-emerald-300 font-semibold">
+                        <span className="rounded-lg bg-blue-500/15 border border-blue-400/35 px-2 py-0.5 text-blue-200 font-semibold">
                           {deal.directAvailable
                             ? lang === 'ar'
-                              ? '✈ رحلات مباشرة'
-                              : '✈ Direct available'
+                              ? 'رحلات مباشرة'
+                              : 'Direct available'
                             : lang === 'ar'
                             ? 'توقف واحد مريح'
                             : '1 smooth stop'}
@@ -249,7 +246,7 @@ export const ExploreDealsSection: React.FC<ExploreDealsSectionProps> = ({
                       <button
                         type="button"
                         onClick={() => onSelectForFlights(ap.code)}
-                        className="rounded-xl bg-emerald-400 hover:bg-emerald-300 py-2 px-3 text-xs font-black text-slate-950 flex items-center justify-center gap-1.5 transition-all"
+                        className="rounded-xl bg-gradient-to-r from-amber-300 to-amber-400 hover:brightness-110 py-2 px-3 text-xs font-black text-slate-950 flex items-center justify-center gap-1.5 transition-all"
                       >
                         <Plane className="h-3.5 w-3.5" />
                         <span>{lang === 'ar' ? 'أرخص التذاكر' : 'Cheap Fares'}</span>
@@ -257,9 +254,9 @@ export const ExploreDealsSection: React.FC<ExploreDealsSectionProps> = ({
                       <button
                         type="button"
                         onClick={() => onSelectForPlan(ap.code, deal.cheapestRoundTripSar)}
-                        className="rounded-xl bg-slate-900 hover:bg-sky-500/20 border border-slate-700 hover:border-sky-400 py-2 px-3 text-xs font-bold text-sky-200 flex items-center justify-center gap-1.5 transition-all"
+                        className="rounded-xl bg-slate-900 hover:bg-blue-500/20 border border-slate-700 hover:border-blue-400 py-2 px-3 text-xs font-bold text-blue-200 flex items-center justify-center gap-1.5 transition-all"
                       >
-                        <Compass className="h-3.5 w-3.5 text-sky-400" />
+                        <Compass className="h-3.5 w-3.5 text-blue-400" />
                         <span>{lang === 'ar' ? 'خطة أ-ي' : 'Plan A-Z'}</span>
                       </button>
                     </div>

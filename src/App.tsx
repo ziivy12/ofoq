@@ -46,7 +46,7 @@ const STORAGE_ALERTS_KEY = 'ofoq_price_alerts_v1';
 
 export function App() {
   const [lang, setLang] = useState<Language>('ar');
-  const [currency, setCurrency] = useState<CurrencyCode>('SAR');
+  const [currency, setCurrency] = useState<CurrencyCode>('OMR');
   const [activeView, setActiveView] = useState<ActiveView>('flights');
   const [isScanning, setIsScanning] = useState(false);
   const [inspectingOffer, setInspectingOffer] = useState<FlightOffer | null>(null);
@@ -54,7 +54,7 @@ export function App() {
 
   const [searchParams, setSearchParams] = useState<SearchParams>(() => ({
     tripType: 'roundtrip',
-    originCode: 'RUH',
+    originCode: 'MCT',
     destinationCode: 'IST',
     departDate: futureIsoDate(18),
     returnDate: futureIsoDate(24),
@@ -84,7 +84,7 @@ export function App() {
   // Active A-to-Z Trip Plan
   const [activePlan, setActivePlan] = useState<TripPlan>(() =>
     generateAtoZTripPlan({
-      originCode: 'RUH',
+      originCode: 'MCT',
       destinationCode: 'IST',
       startDate: futureIsoDate(18),
       daysCount: 6,
@@ -244,7 +244,7 @@ export function App() {
   return (
     <div className="min-h-screen flex flex-col text-slate-100">
       {/* Top Sticky Floating Glass Navbar */}
-      <header className="sticky top-0 z-40 border-b border-slate-800/70 bg-[#030712]/80 backdrop-blur-xl no-print">
+      <header className="sticky top-0 z-40 border-b border-slate-800/70 bg-[#050814]/80 backdrop-blur-xl no-print">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
           {/* Brand Logo */}
           <button
@@ -255,7 +255,7 @@ export function App() {
             }}
             className="flex items-center gap-2.5 group"
           >
-            <div className="relative flex h-10 w-10 items-center justify-center rounded-2xl bg-gradient-to-br from-emerald-400 via-teal-400 to-sky-500 text-slate-950 shadow-[0_0_24px_rgba(16,185,129,0.45)] group-hover:scale-105 transition-transform">
+            <div className="relative flex h-10 w-10 items-center justify-center rounded-2xl bg-gradient-to-br from-amber-300 via-amber-400 to-blue-600 text-slate-950 shadow-[0_0_24px_rgba(245,158,11,0.42)] group-hover:scale-105 transition-transform">
               <Plane className="h-5 w-5 -rotate-45" />
             </div>
             <div className="text-start leading-none">
@@ -263,7 +263,7 @@ export function App() {
                 <span className="text-lg font-black tracking-tight text-white">
                   {lang === 'ar' ? 'أُفق' : 'OFOQ'}
                 </span>
-                <span className="font-latin text-[10px] font-extrabold rounded-md bg-emerald-400/20 border border-emerald-400/40 px-1.5 py-0.5 text-emerald-300">
+                <span className="font-latin text-[10px] font-extrabold rounded-md bg-amber-400/20 border border-amber-400/45 px-1.5 py-0.5 text-amber-300">
                   3D
                 </span>
               </div>
@@ -300,7 +300,7 @@ export function App() {
                     <motion.span
                       layoutId="nav-pill"
                       transition={{ type: 'spring', stiffness: 360, damping: 28 }}
-                      className="absolute inset-0 rounded-full bg-gradient-to-r from-emerald-400 to-teal-400"
+                      className="absolute inset-0 rounded-full bg-gradient-to-r from-amber-300 via-amber-400 to-yellow-400"
                     />
                   )}
                   <Icon className="relative z-10 h-3.5 w-3.5" />
@@ -315,14 +315,14 @@ export function App() {
             <button
               type="button"
               onClick={() => setSavedDrawerOpen(true)}
-              className="relative inline-flex items-center gap-1.5 rounded-xl bg-slate-900/90 border border-slate-700/80 hover:border-emerald-400/60 px-3 py-2 text-xs font-bold text-slate-200 transition-colors"
+              className="relative inline-flex items-center gap-1.5 rounded-xl bg-slate-900/90 border border-slate-700/80 hover:border-amber-400/60 px-3 py-2 text-xs font-bold text-slate-200 transition-colors"
             >
-              <Bookmark className="h-3.5 w-3.5 text-emerald-400" />
+              <Bookmark className="h-3.5 w-3.5 text-amber-400" />
               <span className="hidden sm:inline">
                 {lang === 'ar' ? 'رحلاتي' : 'Saved'}
               </span>
               {savedPlans.length + alerts.length > 0 && (
-                <span className="font-latin flex h-4 min-w-[16px] items-center justify-center rounded-full bg-emerald-400 px-1 text-[10px] font-black text-slate-950">
+                <span className="font-latin flex h-4 min-w-[16px] items-center justify-center rounded-full bg-amber-400 px-1 text-[10px] font-black text-slate-950">
                   {savedPlans.length + alerts.length}
                 </span>
               )}
@@ -332,7 +332,7 @@ export function App() {
               aria-label="Currency"
               value={currency}
               onChange={(e) => setCurrency(e.target.value as CurrencyCode)}
-              className="rounded-xl bg-slate-900/90 border border-slate-700/80 px-2.5 py-2 text-xs font-bold font-latin text-emerald-300 focus:border-emerald-400 focus:outline-none cursor-pointer"
+              className="rounded-xl bg-slate-900/90 border border-slate-700/80 px-2.5 py-2 text-xs font-bold font-latin text-amber-300 focus:border-amber-400 focus:outline-none cursor-pointer"
             >
               {(Object.keys(CURRENCY_RATES) as CurrencyCode[]).map((c) => (
                 <option key={c} value={c}>
@@ -344,9 +344,9 @@ export function App() {
             <button
               type="button"
               onClick={() => setLang((l) => (l === 'ar' ? 'en' : 'ar'))}
-              className="inline-flex items-center gap-1.5 rounded-xl bg-slate-900/90 border border-slate-700/80 hover:border-sky-400/60 px-3 py-2 text-xs font-bold text-slate-100 transition-colors"
+              className="inline-flex items-center gap-1.5 rounded-xl bg-slate-900/90 border border-slate-700/80 hover:border-blue-400/60 px-3 py-2 text-xs font-bold text-slate-100 transition-colors"
             >
-              <Languages className="h-3.5 w-3.5 text-sky-400" />
+              <Languages className="h-3.5 w-3.5 text-blue-400" />
               <span>{lang === 'ar' ? 'EN' : 'عربي'}</span>
             </button>
           </div>
@@ -367,7 +367,7 @@ export function App() {
               onClick={() => setActiveView(tab.id)}
               className={`flex-1 rounded-xl py-1.5 text-xs font-bold transition-all ${
                 activeView === tab.id
-                  ? 'bg-emerald-400 text-slate-950'
+                  ? 'bg-amber-400 text-slate-950'
                   : 'bg-slate-900/80 text-slate-300'
               }`}
             >
@@ -388,8 +388,8 @@ export function App() {
               transition={{ duration: 0.55 }}
               className="lg:col-span-6 space-y-5"
             >
-              <div className="inline-flex items-center gap-2 rounded-full bg-emerald-500/12 border border-emerald-400/35 px-3.5 py-1.5 text-xs font-bold text-emerald-300">
-                <Globe2 className="h-3.5 w-3.5" />
+              <div className="inline-flex items-center gap-2 rounded-full bg-blue-500/12 border border-blue-400/35 px-3.5 py-1.5 text-xs font-bold text-blue-200">
+                <Globe2 className="h-3.5 w-3.5 text-amber-400" />
                 <span>
                   {lang === 'ar'
                     ? 'مقارنة تذاكر الطيران وتخطيط الرحلات على خريطة 3D'
@@ -427,15 +427,15 @@ export function App() {
                     const cheapestOffer = searchResult.offers[0];
                     if (cheapestOffer) handlePlanWithFlight(cheapestOffer);
                   }}
-                  className="inline-flex items-center gap-2 rounded-2xl bg-gradient-to-r from-sky-500/20 to-emerald-500/20 border border-emerald-400/45 hover:border-emerald-300 px-4 py-2.5 text-xs sm:text-sm font-extrabold text-white transition-all shadow-[0_8px_28px_-10px_rgba(16,185,129,0.45)]"
+                  className="inline-flex items-center gap-2 rounded-2xl bg-gradient-to-r from-blue-600/25 to-amber-500/20 border border-amber-400/50 hover:border-amber-300 px-4 py-2.5 text-xs sm:text-sm font-extrabold text-white transition-all shadow-[0_8px_28px_-10px_rgba(245,158,11,0.4)]"
                 >
-                  <Compass className="h-4 w-4 text-emerald-300" />
+                  <Compass className="h-4 w-4 text-amber-300" />
                   <span>
                     {lang === 'ar'
                       ? `خطّط رحلة ${destAirport?.cityAr} من أ إلى ي`
                       : `Plan Full ${destAirport?.cityEn} A-Z Trip`}
                   </span>
-                  <span className="font-latin rounded-full bg-emerald-400/20 px-2 py-0.5 text-[11px] text-emerald-300">
+                  <span className="font-latin rounded-full bg-amber-400/20 px-2 py-0.5 text-[11px] text-amber-200">
                     {formatMoney(searchResult.cheapestOverallSar, currency, lang)}
                   </span>
                 </button>
@@ -448,9 +448,9 @@ export function App() {
                       .getElementById('workspace-stage')
                       ?.scrollIntoView({ behavior: 'smooth' });
                   }}
-                  className="inline-flex items-center gap-2 rounded-2xl bg-slate-900/80 border border-slate-700 hover:border-amber-400/60 px-4 py-2.5 text-xs sm:text-sm font-bold text-amber-200 transition-all"
+                  className="inline-flex items-center gap-2 rounded-2xl bg-slate-900/80 border border-slate-700 hover:border-blue-400/60 px-4 py-2.5 text-xs sm:text-sm font-bold text-blue-200 transition-all"
                 >
-                  <Globe2 className="h-4 w-4 text-amber-400" />
+                  <Globe2 className="h-4 w-4 text-blue-400" />
                   <span>
                     {lang === 'ar' ? 'استكشف الوجهات حسب ميزانيتك' : 'Explore by Budget'}
                   </span>
@@ -465,21 +465,21 @@ export function App() {
                     val: '6+',
                     ar: 'مواقع حجز تُقارن فورياً',
                     en: 'Booking Sites Scanned',
-                    color: 'text-emerald-400',
+                    color: 'text-amber-400',
                   },
                   {
                     icon: Globe2,
-                    val: '18',
+                    val: '20',
                     ar: 'وجهة عالمية بدليل أ-ي',
                     en: 'Curated A-Z Guides',
-                    color: 'text-sky-400',
+                    color: 'text-blue-400',
                   },
                   {
                     icon: ShieldCheck,
                     val: '100%',
                     ar: 'حلال ومخصّص لرحلتك',
                     en: 'Tailored & Transparent',
-                    color: 'text-amber-400',
+                    color: 'text-indigo-300',
                   },
                 ].map((stat) => {
                   const Icon = stat.icon;
@@ -571,7 +571,7 @@ export function App() {
                   onClick={() => setActiveView(tab.id)}
                   className={`inline-flex items-center gap-2 rounded-2xl px-4 py-2.5 text-xs sm:text-sm font-extrabold border transition-all ${
                     active
-                      ? 'bg-emerald-500/18 border-emerald-400 text-emerald-200 shadow-[0_8px_24px_-10px_rgba(16,185,129,0.55)]'
+                      ? 'bg-amber-400/18 border-amber-400 text-amber-200 shadow-[0_8px_24px_-10px_rgba(245,158,11,0.5)]'
                       : 'bg-slate-900/60 border-slate-800 text-slate-400 hover:text-white hover:border-slate-700'
                   }`}
                 >
@@ -589,7 +589,7 @@ export function App() {
                 <span className="font-bold text-white">
                   {originAirport?.cityAr} ← {destAirport?.cityAr}
                 </span>{' '}
-                (<span className="font-latin text-emerald-300">{searchResult.distanceKm} km</span>)
+                (<span className="font-latin text-amber-300">{searchResult.distanceKm} km</span>)
               </>
             ) : (
               <>
@@ -597,7 +597,7 @@ export function App() {
                 <span className="font-bold text-white">
                   {originAirport?.cityEn} → {destAirport?.cityEn}
                 </span>{' '}
-                (<span className="font-latin text-emerald-300">{searchResult.distanceKm} km</span>)
+                (<span className="font-latin text-amber-300">{searchResult.distanceKm} km</span>)
               </>
             )}
           </div>
@@ -687,10 +687,10 @@ export function App() {
       </main>
 
       {/* Clean Sleek Footer */}
-      <footer className="border-t border-slate-800/80 bg-[#02050e] py-8 no-print">
+      <footer className="border-t border-slate-800/80 bg-[#040610] py-8 no-print">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-slate-400">
           <div className="flex items-center gap-2.5">
-            <span className="flex h-8 w-8 items-center justify-center rounded-xl bg-emerald-500/20 border border-emerald-400/40 text-emerald-300">
+            <span className="flex h-8 w-8 items-center justify-center rounded-xl bg-amber-400/15 border border-amber-400/40 text-amber-300">
               <Plane className="h-4 w-4 -rotate-45" />
             </span>
             <div>
