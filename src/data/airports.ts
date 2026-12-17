@@ -225,7 +225,7 @@ export const AIRPORTS: AirportDestination[] = [
     taglineEn: 'Pearl of the Gulf, Souq Waqif, Museum of Islamic Art & Lusail',
     heroGradient: 'from-rose-500/30 via-amber-500/20 to-slate-950',
     accentHex: '#f43f5e',
-    imageUrl: 'https://images.unsplash.com/photo-1559564484-e48b3e040ff4?auto=format&fit=crop&w=1200&q=80',
+    imageUrl: `${import.meta.env.BASE_URL}destinations/doha.jpg`,
     visaAr: 'دخول مباشر لمواطني الخليج وتأشيرة هيا إلكترونية ميسّرة',
     visaEn: 'Visa-free for GCC & 95+ countries; streamlined Hayya eVisa',
     localCurrency: 'ريال قطري (QAR)',

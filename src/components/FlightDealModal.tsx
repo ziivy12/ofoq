@@ -8,7 +8,6 @@ import {
   Luggage,
   Plane,
   ShieldCheck,
-  Sparkles,
   Star,
   Utensils,
   Wifi,
@@ -27,6 +26,8 @@ interface FlightDealModalProps {
   onClose: () => void;
   onPlanTripWithFlight: (offer: FlightOffer) => void;
 }
+
+const PERK_CARD = 'rounded-xl bg-slate-50 border border-slate-200 p-3 flex items-center gap-2 min-w-0';
 
 export const FlightDealModal: React.FC<FlightDealModalProps> = ({
   offer,
@@ -53,50 +54,53 @@ export const FlightDealModal: React.FC<FlightDealModalProps> = ({
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
+          transition={{ duration: 0.15 }}
           onClick={onClose}
-          className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/80 backdrop-blur-md p-3 sm:p-6 overflow-y-auto"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-ink/50 backdrop-blur-sm p-3 sm:p-6 overflow-y-auto"
         >
           <motion.div
-            initial={{ opacity: 0, y: 28, scale: 0.96 }}
-            animate={{ opacity: 1, y: 0, scale: 1 }}
-            exit={{ opacity: 0, y: 24, scale: 0.96 }}
-            transition={{ type: 'spring', stiffness: 300, damping: 26 }}
+            initial={{ opacity: 0, y: 12 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: 12 }}
+            transition={{ duration: 0.2, ease: 'easeOut' }}
             onClick={(e) => e.stopPropagation()}
-            className="relative w-full max-w-4xl max-h-[92vh] overflow-y-auto rounded-3xl glass-panel border-amber-400/30 p-5 sm:p-7"
+            role="dialog"
+            aria-modal="true"
+            className="relative w-full max-w-4xl max-h-[92vh] overflow-y-auto overflow-x-hidden rounded-2xl bg-white border border-slate-200 shadow-[var(--shadow-float)] p-4 sm:p-6"
           >
             {/* Close Button */}
             <button
               type="button"
+              aria-label={lang === 'ar' ? 'إغلاق' : 'Close'}
               onClick={() => {
                 setBookedProvider(null);
                 onClose();
               }}
-              className="absolute top-4 end-4 h-9 w-9 rounded-full bg-slate-800/80 hover:bg-slate-700 text-slate-300 hover:text-white flex items-center justify-center transition-colors z-10"
+              className="absolute top-4 end-4 h-9 w-9 rounded-full bg-white border border-slate-200 text-slate-500 hover:bg-slate-100 hover:text-ink flex items-center justify-center transition-colors z-10"
             >
               <X className="h-4 w-4" />
             </button>
 
             {bookedProvider ? (
-              /* Booking Confirmed Celebration View */
+              /* Booking Confirmed View */
               <motion.div
-                initial={{ opacity: 0, scale: 0.95 }}
-                animate={{ opacity: 1, scale: 1 }}
-                className="py-6 text-center space-y-5"
+                initial={{ opacity: 0 }}
+                animate={{ opacity: 1 }}
+                transition={{ duration: 0.2 }}
+                className="py-4 text-center space-y-5"
               >
-                <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-full bg-amber-400/20 border border-amber-400/55 text-amber-300 shadow-[0_0_35px_rgba(245,158,11,0.45)]">
-                  <CheckCircle2 className="h-9 w-9" />
+                <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-emerald-50 text-emerald-600">
+                  <CheckCircle2 className="h-8 w-8" />
                 </div>
-                <div>
-                  <h3 className="text-2xl font-black text-white">
-                    {lang === 'ar'
-                      ? 'تم تجهيز عرض الحجز بأقل سعر!'
-                      : 'Lowest-Fare Booking Ready!'}
+                <div className="px-2">
+                  <h3 className="text-xl sm:text-2xl font-bold text-ink">
+                    {lang === 'ar' ? 'عرض الحجز جاهز' : 'Your booking is ready'}
                   </h3>
-                  <p className="mt-1 text-sm text-slate-300">
+                  <p className="mt-1 text-sm text-slate-600">
                     {lang === 'ar'
                       ? `رقم المرجع عبر ${bookedProvider.provider.nameAr}: `
                       : `Reference via ${bookedProvider.provider.nameEn}: `}
-                    <span className="font-latin font-extrabold text-amber-300">{bookingRef}</span>
+                    <span className="font-latin font-semibold text-ink">{bookingRef}</span>
                   </p>
                 </div>
 
@@ -118,42 +122,36 @@ export const FlightDealModal: React.FC<FlightDealModalProps> = ({
                       onClose();
                       onPlanTripWithFlight(offer);
                     }}
-                    className="inline-flex items-center gap-2 rounded-2xl bg-gradient-to-r from-amber-300 via-amber-400 to-yellow-400 px-6 py-3 text-sm font-black text-slate-950 shadow-lg hover:brightness-110 transition-all"
+                    className="btn-primary px-5 py-2.5 text-sm"
                   >
                     <Compass className="h-4 w-4" />
-                    {lang === 'ar'
-                      ? 'الآن خطّط رحلتك كاملة من أ إلى ي لهذه التذكرة'
-                      : 'Now Plan Your Full A-to-Z Trip for This Flight'}
+                    {lang === 'ar' ? 'خطّط بقية رحلتك' : 'Plan the rest of your trip'}
                   </button>
                   <button
                     type="button"
                     onClick={() => setBookedProvider(null)}
-                    className="rounded-2xl border border-slate-700 bg-slate-900/80 px-5 py-3 text-sm font-bold text-slate-200 hover:bg-slate-800"
+                    className="btn-secondary px-5 py-2.5 text-sm"
                   >
-                    {lang === 'ar' ? 'العودة لمقارنة المواقع' : 'Back to Providers'}
+                    {lang === 'ar' ? 'العودة إلى المقارنة' : 'Back to providers'}
                   </button>
                 </div>
               </motion.div>
             ) : (
               <div className="space-y-6">
                 {/* Header */}
-                <div>
-                  <div className="inline-flex items-center gap-1.5 rounded-full bg-amber-400/15 border border-amber-400/40 px-3 py-1 text-xs font-bold text-amber-300 mb-2">
-                    <Sparkles className="h-3.5 w-3.5" />
+                <div className="pe-12">
+                  <div className="inline-flex items-center gap-1.5 rounded-full bg-brand-50 px-3 py-1 text-xs font-semibold text-brand-700 mb-2">
                     {lang === 'ar'
-                      ? `مقارنة مباشرة عبر ${offer.providers.length} مواقع حجز`
-                      : `Live comparison across ${offer.providers.length} booking sites`}
+                      ? `مقارنة بين ${offer.providers.length} مواقع حجز`
+                      : `Compared across ${offer.providers.length} booking sites`}
                   </div>
-                  <h3 className="text-xl sm:text-2xl font-black text-white">
-                    {lang === 'ar'
-                      ? 'اختر أرخص موقع لحجز تذكرتك'
-                      : 'Choose the Cheapest Provider to Book'}
+                  <h3 className="text-xl sm:text-2xl font-bold text-ink">
+                    {lang === 'ar' ? 'اختر موقع الحجز' : 'Choose where to book'}
                   </h3>
                 </div>
 
-                {/* Interactive 3D Boarding Pass Preview */}
                 <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
-                  <div className="lg:col-span-7 space-y-4">
+                  <div className="lg:col-span-7 space-y-4 min-w-0">
                     <BoardingPass3D
                       offer={offer}
                       departDate={departDate}
@@ -162,46 +160,46 @@ export const FlightDealModal: React.FC<FlightDealModalProps> = ({
                       currency={currency}
                     />
 
-                    {/* Included Perks & Return Segment */}
-                    <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5 text-xs">
-                      <div className="rounded-2xl bg-slate-900/80 border border-slate-800 p-3 flex items-center gap-2">
-                        <Luggage className="h-4 w-4 text-amber-400 shrink-0" />
-                        <div>
-                          <div className="text-[10px] text-slate-400">
+                    {/* Included Perks */}
+                    <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5 text-sm">
+                      <div className={PERK_CARD}>
+                        <Luggage className="h-4 w-4 text-brand-600 shrink-0" />
+                        <div className="min-w-0">
+                          <div className="text-xs text-slate-500">
                             {lang === 'ar' ? 'الأمتعة' : 'Baggage'}
                           </div>
-                          <div className="font-bold text-white font-latin">
+                          <div className="font-semibold text-ink font-latin truncate">
                             {offer.baggageKg > 0
                               ? `${offer.baggageKg}kg + ${offer.carryOnKg}kg`
                               : `${offer.carryOnKg}kg Cabin`}
                           </div>
                         </div>
                       </div>
-                      <div className="rounded-2xl bg-slate-900/80 border border-slate-800 p-3 flex items-center gap-2">
-                        <Utensils className="h-4 w-4 text-amber-400 shrink-0" />
-                        <div>
-                          <div className="text-[10px] text-slate-400">
+                      <div className={PERK_CARD}>
+                        <Utensils className="h-4 w-4 text-brand-600 shrink-0" />
+                        <div className="min-w-0">
+                          <div className="text-xs text-slate-500">
                             {lang === 'ar' ? 'الوجبات' : 'Meals'}
                           </div>
-                          <div className="font-bold text-white">
+                          <div className="font-semibold text-ink truncate">
                             {offer.hasMeal
                               ? lang === 'ar'
-                                ? 'مشمولة حلال'
+                                ? 'مشمولة'
                                 : 'Included'
                               : lang === 'ar'
-                              ? 'اختياري'
+                              ? 'مدفوعة'
                               : 'Paid'}
                           </div>
                         </div>
                       </div>
-                      <div className="rounded-2xl bg-slate-900/80 border border-slate-800 p-3 flex items-center gap-2">
-                        <Wifi className="h-4 w-4 text-blue-400 shrink-0" />
-                        <div>
-                          <div className="text-[10px] text-slate-400">Wi-Fi</div>
-                          <div className="font-bold text-white">
+                      <div className={PERK_CARD}>
+                        <Wifi className="h-4 w-4 text-brand-600 shrink-0" />
+                        <div className="min-w-0">
+                          <div className="text-xs text-slate-500">Wi-Fi</div>
+                          <div className="font-semibold text-ink truncate">
                             {offer.hasWifi
                               ? lang === 'ar'
-                                ? 'متاح على الطائرة'
+                                ? 'متاح'
                                 : 'Onboard'
                               : lang === 'ar'
                               ? 'غير متاح'
@@ -209,44 +207,46 @@ export const FlightDealModal: React.FC<FlightDealModalProps> = ({
                           </div>
                         </div>
                       </div>
-                      <div className="rounded-2xl bg-slate-900/80 border border-slate-800 p-3 flex items-center gap-2">
-                        <Leaf className="h-4 w-4 text-indigo-400 shrink-0" />
-                        <div>
-                          <div className="text-[10px] text-slate-400">CO₂</div>
-                          <div className="font-bold text-white font-latin">{offer.co2Kg} kg</div>
+                      <div className={PERK_CARD}>
+                        <Leaf className="h-4 w-4 text-emerald-600 shrink-0" />
+                        <div className="min-w-0">
+                          <div className="text-xs text-slate-500">CO₂</div>
+                          <div className="font-semibold text-ink font-latin truncate">{offer.co2Kg} kg</div>
                         </div>
                       </div>
                     </div>
 
                     {offer.inbound && (
-                      <div className="rounded-2xl bg-slate-900/75 border border-slate-700/60 p-3.5 flex items-center justify-between text-xs">
-                        <div className="flex items-center gap-2">
-                          <Plane className="h-4 w-4 text-sky-400 rotate-180" />
-                          <span className="font-bold text-white">
-                            {lang === 'ar' ? 'رحلة العودة:' : 'Return Flight:'}
+                      <div className="rounded-xl bg-white border border-slate-200 p-3.5 flex flex-wrap items-center justify-between gap-2 text-sm">
+                        <div className="flex items-center gap-2 min-w-0">
+                          <Plane className="h-4 w-4 text-brand-600 rotate-180 shrink-0" />
+                          <span className="font-semibold text-ink">
+                            {lang === 'ar' ? 'رحلة العودة:' : 'Return flight:'}
                           </span>
-                          <span className="font-latin text-slate-300">
+                          <span className="font-latin text-slate-600">
                             {offer.inbound.originCode} → {offer.inbound.destinationCode}
                           </span>
                         </div>
-                        <div className="font-latin font-bold text-sky-300">
-                          {offer.inbound.departureTime} – {offer.inbound.arrivalTime} (
-                          {formatDuration(offer.inbound.durationMinutes, lang)})
+                        <div className="font-latin font-semibold text-ink">
+                          {offer.inbound.departureTime} – {offer.inbound.arrivalTime}{' '}
+                          <span className="font-normal text-slate-500">
+                            ({formatDuration(offer.inbound.durationMinutes, lang)})
+                          </span>
                         </div>
                       </div>
                     )}
                   </div>
 
-                  {/* Wego-Style Multi-Provider Price List */}
-                  <div className="lg:col-span-5 space-y-2.5">
-                    <div className="text-xs font-bold text-slate-300 flex items-center justify-between px-1">
+                  {/* Multi-Provider Price List */}
+                  <div className="lg:col-span-5 space-y-2.5 min-w-0">
+                    <div className="text-xs font-semibold text-slate-500 flex flex-wrap items-center justify-between gap-2 px-1">
                       <span>
                         {lang === 'ar'
                           ? `الأسعار لـ ${passengers} ${passengers > 1 ? 'مسافرين' : 'مسافر'}`
-                          : `Total for ${passengers} ${passengers > 1 ? 'travelers' : 'traveler'}`}
+                          : `Total for ${passengers} ${passengers > 1 ? 'travellers' : 'traveller'}`}
                       </span>
-                      <span className="text-amber-400">
-                        {lang === 'ar' ? 'مرتبة من الأرخص' : 'Sorted lowest first'}
+                      <span className="font-medium">
+                        {lang === 'ar' ? 'من الأرخص للأغلى' : 'Lowest price first'}
                       </span>
                     </div>
 
@@ -255,30 +255,30 @@ export const FlightDealModal: React.FC<FlightDealModalProps> = ({
                       return (
                         <div
                           key={q.provider.id}
-                          className={`rounded-2xl p-3.5 border transition-all flex items-center justify-between gap-3 ${
+                          className={`rounded-xl p-3.5 border transition-colors flex items-center justify-between gap-3 ${
                             isCheapest
-                              ? 'bg-amber-400/12 border-amber-400/65 shadow-[0_0_25px_-8px_rgba(245,158,11,0.45)]'
-                              : 'bg-slate-900/70 border-slate-700/60 hover:border-slate-500'
+                              ? 'bg-accent-50 border-accent-200'
+                              : 'bg-white border-slate-200 hover:border-slate-300'
                           }`}
                         >
                           <div className="min-w-0">
-                            <div className="flex items-center gap-2 flex-wrap">
+                            <div className="flex items-center gap-2 flex-wrap min-w-0">
                               <span
                                 className="h-2.5 w-2.5 rounded-full shrink-0"
                                 style={{ backgroundColor: q.provider.accentColor }}
                               />
-                              <span className="font-bold text-sm text-white truncate">
+                              <span className="font-semibold text-sm text-ink truncate">
                                 {lang === 'ar' ? q.provider.nameAr : q.provider.nameEn}
                               </span>
                               {isCheapest && (
-                                <span className="rounded-full bg-amber-400 px-2 py-0.5 text-[10px] font-black text-slate-950">
-                                  {lang === 'ar' ? 'الأرخص' : 'CHEAPEST'}
+                                <span className="rounded-full bg-accent-500 px-2 py-0.5 text-[11px] font-semibold text-white">
+                                  {lang === 'ar' ? 'الأرخص' : 'Cheapest'}
                                 </span>
                               )}
                             </div>
-                            <div className="mt-1 flex items-center gap-2 text-[11px] text-slate-400">
-                              <span className="flex items-center gap-0.5 text-amber-300 font-latin">
-                                <Star className="h-3 w-3 fill-amber-300" />
+                            <div className="mt-1 flex items-center gap-2 text-xs text-slate-500 min-w-0">
+                              <span className="flex items-center gap-0.5 text-slate-600 font-latin shrink-0">
+                                <Star className="h-3 w-3 fill-amber-400 text-amber-400" />
                                 {q.provider.rating}
                               </span>
                               <span>•</span>
@@ -287,27 +287,31 @@ export const FlightDealModal: React.FC<FlightDealModalProps> = ({
                               </span>
                             </div>
                             {q.freeCancel && (
-                              <div className="mt-1 flex items-center gap-1 text-[10px] text-blue-300">
-                                <ShieldCheck className="h-3 w-3" />
+                              <div className="mt-1 flex items-center gap-1 text-xs text-emerald-600">
+                                <ShieldCheck className="h-3 w-3 shrink-0" />
                                 {lang === 'ar' ? 'إلغاء مجاني خلال 24 ساعة' : 'Free 24h cancellation'}
                               </div>
                             )}
                           </div>
 
                           <div className="text-end shrink-0">
-                            <div className="font-latin text-base font-black text-white">
+                            <div
+                              className={`font-latin text-base font-bold ${
+                                isCheapest ? 'text-accent-600' : 'text-ink'
+                              }`}
+                            >
                               {formatMoney(q.priceSar * passengers, currency, lang)}
                             </div>
                             <button
                               type="button"
                               onClick={() => handleBook(q)}
-                              className={`mt-1.5 inline-flex items-center gap-1 rounded-xl px-3.5 py-1.5 text-xs font-extrabold transition-all ${
+                              className={`mt-1.5 inline-flex items-center gap-1 rounded-lg px-3.5 py-1.5 text-xs font-semibold transition-colors ${
                                 isCheapest
-                                  ? 'bg-amber-400 text-slate-950 hover:bg-amber-300'
-                                  : 'bg-slate-800 text-white hover:bg-slate-700'
+                                  ? 'bg-accent-500 text-white hover:bg-accent-600'
+                                  : 'bg-white border border-slate-300 text-ink hover:border-brand-500 hover:bg-brand-50'
                               }`}
                             >
-                              <span>{lang === 'ar' ? 'اختر العرض' : 'Select'}</span>
+                              <span>{lang === 'ar' ? 'اختر' : 'Select'}</span>
                               <ExternalLink className="h-3 w-3" />
                             </button>
                           </div>
@@ -315,19 +319,17 @@ export const FlightDealModal: React.FC<FlightDealModalProps> = ({
                       );
                     })}
 
-                    {/* Direct A-to-Z Trip Planner Handoff */}
+                    {/* Trip Planner Handoff */}
                     <button
                       type="button"
                       onClick={() => {
                         onClose();
                         onPlanTripWithFlight(offer);
                       }}
-                      className="w-full mt-2 rounded-2xl border border-blue-400/45 bg-gradient-to-r from-blue-600/25 via-indigo-500/20 to-amber-500/20 hover:from-blue-600/35 hover:to-amber-500/30 p-3.5 text-xs font-bold text-white flex items-center justify-center gap-2 transition-all"
+                      className="btn-secondary w-full mt-2 p-3 text-sm"
                     >
-                      <Compass className="h-4 w-4 text-amber-300" />
-                      {lang === 'ar'
-                        ? 'دمج التذكرة وتخطيط الرحلة كاملة من أ إلى ي'
-                        : 'Bundle Flight & Build Full Trip Plan'}
+                      <Compass className="h-4 w-4 text-brand-600" />
+                      {lang === 'ar' ? 'أضف هذه الرحلة إلى مخطط الرحلة' : 'Add this flight to the trip planner'}
                     </button>
                   </div>
                 </div>

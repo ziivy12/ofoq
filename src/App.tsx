@@ -13,7 +13,8 @@ import { ExploreDealsSection } from './components/ExploreDealsSection';
 import { FlightDealModal } from './components/FlightDealModal';
 import { FlightResultsSection } from './components/FlightResultsSection';
 import { FlightSearchBar } from './components/FlightSearchBar';
-import { Globe3D } from './components/Globe3D';
+import { Globe3D } from './components/LazyGlobe';
+import { LogoMark } from './components/LogoMark';
 import { SavedHubDrawer } from './components/SavedHubDrawer';
 import { TripPlannerSection } from './components/TripPlannerSection';
 import { AIRPORT_MAP } from './data/airports';
@@ -47,7 +48,10 @@ const STORAGE_ALERTS_KEY = 'ofoq_price_alerts_v1';
 export function App() {
   const [lang, setLang] = useState<Language>('ar');
   const [currency, setCurrency] = useState<CurrencyCode>('OMR');
-  const [activeView, setActiveView] = useState<ActiveView>('flights');
+  const [activeView, setActiveView] = useState<ActiveView>(() => {
+    const v = new URLSearchParams(window.location.search).get('view');
+    return v === 'planner' || v === 'explore' ? v : 'flights';
+  });
   const [isScanning, setIsScanning] = useState(false);
   const [inspectingOffer, setInspectingOffer] = useState<FlightOffer | null>(null);
   const [savedDrawerOpen, setSavedDrawerOpen] = useState(false);
@@ -241,98 +245,87 @@ export function App() {
   const destAirport = AIRPORT_MAP[searchParams.destinationCode];
   const isCurrentPlanSaved = savedPlans.some((p) => p.id === activePlan.id);
 
+  const navItems: { id: ActiveView; icon: typeof Plane; ar: string; en: string }[] = [
+    { id: 'flights', icon: Plane, ar: 'رحلات الطيران', en: 'Flights' },
+    { id: 'planner', icon: Compass, ar: 'مخطط الرحلة', en: 'Trip planner' },
+    { id: 'explore', icon: Globe2, ar: 'استكشف الوجهات', en: 'Explore' },
+  ];
+
+  const goToView = (view: ActiveView) => {
+    setActiveView(view);
+    document.getElementById('workspace-stage')?.scrollIntoView({ behavior: 'smooth' });
+  };
+
+  const t = (ar: string, en: string) => (lang === 'ar' ? ar : en);
+
   return (
-    <div className="min-h-screen flex flex-col text-slate-100">
-      {/* Top Sticky Floating Glass Navbar */}
-      <header className="sticky top-0 z-40 border-b border-slate-800/70 bg-[#050814]/80 backdrop-blur-xl no-print">
+    <div className="min-h-screen flex flex-col bg-canvas text-ink">
+      {/* Header */}
+      <header className="sticky top-0 z-40 border-b border-slate-200 bg-white/90 backdrop-blur-md no-print">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
-          {/* Brand Logo */}
           <button
             type="button"
             onClick={() => {
               setActiveView('flights');
               window.scrollTo({ top: 0, behavior: 'smooth' });
             }}
-            className="flex items-center gap-2.5 group"
+            className="flex items-center gap-2.5 min-w-0"
+            aria-label={t('أُفق — الصفحة الرئيسية', 'Ofoq — Home')}
           >
-            <div className="relative flex h-10 w-10 items-center justify-center rounded-2xl bg-gradient-to-br from-amber-300 via-amber-400 to-blue-600 text-slate-950 shadow-[0_0_24px_rgba(245,158,11,0.42)] group-hover:scale-105 transition-transform">
-              <Plane className="h-5 w-5 -rotate-45" />
-            </div>
-            <div className="text-start leading-none">
-              <div className="flex items-center gap-1.5">
-                <span className="text-lg font-black tracking-tight text-white">
-                  {lang === 'ar' ? 'أُفق' : 'OFOQ'}
-                </span>
-                <span className="font-latin text-[10px] font-extrabold rounded-md bg-amber-400/20 border border-amber-400/45 px-1.5 py-0.5 text-amber-300">
-                  3D
-                </span>
+            <LogoMark className="h-9 w-9 shrink-0" />
+            <div className="text-start leading-tight min-w-0">
+              <div className="text-lg font-bold tracking-tight text-ink">
+                {t('أُفق', 'Ofoq')}
               </div>
-              <span className="text-[10px] text-slate-400 font-medium">
-                {lang === 'ar' ? 'مقارنة الطيران وتخطيط الرحلات' : 'Flight Search & Trip Planning'}
-              </span>
+              <div className="hidden sm:block text-xs text-slate-500 truncate">
+                {t('سافر أبعد، بسعر أذكى', 'Fly further, pay smarter')}
+              </div>
             </div>
           </button>
 
-          {/* Center Navigation Tabs */}
-          <nav className="hidden md:flex items-center gap-1 rounded-full bg-slate-900/80 border border-slate-800 p-1">
-            {(
-              [
-                { id: 'flights' as ActiveView, icon: Plane, ar: 'أرخص تذاكر الطيران', en: 'Cheapest Flights' },
-                { id: 'planner' as ActiveView, icon: Compass, ar: 'تخطيط الرحلة أ – ي', en: 'A-to-Z Planner' },
-                { id: 'explore' as ActiveView, icon: Globe2, ar: 'اكتشف أرخص الوجهات', en: '3D Budget Deals' },
-              ]
-            ).map((nav) => {
+          <nav className="hidden md:flex items-center gap-1" aria-label={t('التنقل الرئيسي', 'Main')}>
+            {navItems.map((nav) => {
               const Icon = nav.icon;
               const active = activeView === nav.id;
               return (
                 <button
                   key={nav.id}
                   type="button"
-                  onClick={() => {
-                    setActiveView(nav.id);
-                    document.getElementById('workspace-stage')?.scrollIntoView({ behavior: 'smooth' });
-                  }}
-                  className={`relative rounded-full px-4 py-1.5 text-xs font-bold flex items-center gap-1.5 transition-all ${
-                    active ? 'text-slate-950' : 'text-slate-300 hover:text-white'
+                  onClick={() => goToView(nav.id)}
+                  aria-current={active ? 'page' : undefined}
+                  className={`relative inline-flex items-center gap-2 rounded-lg px-3.5 py-2 text-sm font-semibold transition-colors ${
+                    active
+                      ? 'text-brand-700 bg-brand-50'
+                      : 'text-slate-600 hover:text-ink hover:bg-slate-100'
                   }`}
                 >
-                  {active && (
-                    <motion.span
-                      layoutId="nav-pill"
-                      transition={{ type: 'spring', stiffness: 360, damping: 28 }}
-                      className="absolute inset-0 rounded-full bg-gradient-to-r from-amber-300 via-amber-400 to-yellow-400"
-                    />
-                  )}
-                  <Icon className="relative z-10 h-3.5 w-3.5" />
-                  <span className="relative z-10">{lang === 'ar' ? nav.ar : nav.en}</span>
+                  <Icon className="h-4 w-4" />
+                  <span>{t(nav.ar, nav.en)}</span>
                 </button>
               );
             })}
           </nav>
 
-          {/* Right Controls: Saved Hub + Currency + Language */}
           <div className="flex items-center gap-2">
             <button
               type="button"
               onClick={() => setSavedDrawerOpen(true)}
-              className="relative inline-flex items-center gap-1.5 rounded-xl bg-slate-900/90 border border-slate-700/80 hover:border-amber-400/60 px-3 py-2 text-xs font-bold text-slate-200 transition-colors"
+              className="relative inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white hover:border-brand-400 hover:bg-brand-50 px-3 py-2 text-sm font-semibold text-slate-700 transition-colors"
             >
-              <Bookmark className="h-3.5 w-3.5 text-amber-400" />
-              <span className="hidden sm:inline">
-                {lang === 'ar' ? 'رحلاتي' : 'Saved'}
-              </span>
+              <Bookmark className="h-4 w-4 text-brand-600" />
+              <span className="hidden sm:inline">{t('رحلاتي', 'Saved')}</span>
               {savedPlans.length + alerts.length > 0 && (
-                <span className="font-latin flex h-4 min-w-[16px] items-center justify-center rounded-full bg-amber-400 px-1 text-[10px] font-black text-slate-950">
+                <span className="font-latin flex h-5 min-w-[20px] items-center justify-center rounded-full bg-accent-500 px-1 text-[11px] font-semibold text-white">
                   {savedPlans.length + alerts.length}
                 </span>
               )}
             </button>
 
             <select
-              aria-label="Currency"
+              aria-label={t('العملة', 'Currency')}
               value={currency}
               onChange={(e) => setCurrency(e.target.value as CurrencyCode)}
-              className="rounded-xl bg-slate-900/90 border border-slate-700/80 px-2.5 py-2 text-xs font-bold font-latin text-amber-300 focus:border-amber-400 focus:outline-none cursor-pointer"
+              className="rounded-lg border border-slate-200 bg-white px-2.5 py-2 text-sm font-semibold font-latin text-slate-700 hover:border-brand-400 focus:border-brand-500 focus:outline-none cursor-pointer"
             >
               {(Object.keys(CURRENCY_RATES) as CurrencyCode[]).map((c) => (
                 <option key={c} value={c}>
@@ -344,171 +337,122 @@ export function App() {
             <button
               type="button"
               onClick={() => setLang((l) => (l === 'ar' ? 'en' : 'ar'))}
-              className="inline-flex items-center gap-1.5 rounded-xl bg-slate-900/90 border border-slate-700/80 hover:border-blue-400/60 px-3 py-2 text-xs font-bold text-slate-100 transition-colors"
+              className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white hover:border-brand-400 hover:bg-brand-50 px-3 py-2 text-sm font-semibold text-slate-700 transition-colors"
+              aria-label={t('Switch to English', 'التبديل إلى العربية')}
             >
-              <Languages className="h-3.5 w-3.5 text-blue-400" />
+              <Languages className="h-4 w-4 text-brand-600" />
               <span>{lang === 'ar' ? 'EN' : 'عربي'}</span>
             </button>
           </div>
         </div>
 
-        {/* Mobile Bottom Tab Strip inside Header */}
-        <div className="flex md:hidden border-t border-slate-800/70 px-3 py-2 gap-1.5 overflow-x-auto">
-          {(
-            [
-              { id: 'flights' as ActiveView, ar: 'الطيران', en: 'Flights' },
-              { id: 'planner' as ActiveView, ar: 'خطة أ-ي', en: 'Trip Plan' },
-              { id: 'explore' as ActiveView, ar: 'استكشف', en: 'Explore' },
-            ]
-          ).map((tab) => (
-            <button
-              key={tab.id}
-              type="button"
-              onClick={() => setActiveView(tab.id)}
-              className={`flex-1 rounded-xl py-1.5 text-xs font-bold transition-all ${
-                activeView === tab.id
-                  ? 'bg-amber-400 text-slate-950'
-                  : 'bg-slate-900/80 text-slate-300'
-              }`}
-            >
-              {lang === 'ar' ? tab.ar : tab.en}
-            </button>
-          ))}
+        {/* Mobile tabs */}
+        <div className="flex md:hidden border-t border-slate-200 px-3 py-2 gap-1.5">
+          {navItems.map((tab) => {
+            const active = activeView === tab.id;
+            return (
+              <button
+                key={tab.id}
+                type="button"
+                onClick={() => setActiveView(tab.id)}
+                className={`flex-1 min-w-0 truncate rounded-lg py-2 text-xs font-semibold transition-colors ${
+                  active ? 'bg-brand-600 text-white' : 'bg-slate-100 text-slate-600'
+                }`}
+              >
+                {t(tab.ar, tab.en)}
+              </button>
+            );
+          })}
         </div>
       </header>
 
-      {/* HERO 3D STAGE */}
-      <section className="relative overflow-hidden pt-6 pb-8 sm:pt-10 sm:pb-12 no-print">
-        <div className="mx-auto max-w-7xl px-4 sm:px-6 space-y-6">
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 items-center">
-            {/* Editorial Copy + Quick Stats */}
+      {/* Hero */}
+      <section className="relative overflow-hidden no-print bg-gradient-to-b from-brand-50 via-white to-canvas">
+        <div className="mx-auto max-w-7xl px-4 sm:px-6 pt-8 pb-10 sm:pt-12 sm:pb-14 space-y-8">
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
             <motion.div
-              initial={{ opacity: 0, y: 20 }}
+              initial={{ opacity: 0, y: 12 }}
               animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.55 }}
-              className="lg:col-span-6 space-y-5"
+              transition={{ duration: 0.4 }}
+              className="lg:col-span-6 space-y-6 min-w-0"
             >
-              <div className="inline-flex items-center gap-2 rounded-full bg-blue-500/12 border border-blue-400/35 px-3.5 py-1.5 text-xs font-bold text-blue-200">
-                <Globe2 className="h-3.5 w-3.5 text-amber-400" />
-                <span>
-                  {lang === 'ar'
-                    ? 'مقارنة تذاكر الطيران وتخطيط الرحلات على خريطة 3D'
-                    : 'Live Flight Comparison & Full Trip Planning'}
-                </span>
+              <div className="inline-flex items-center gap-2 rounded-full border border-brand-200 bg-white px-3 py-1 text-xs font-semibold text-brand-700">
+                <span className="h-1.5 w-1.5 rounded-full bg-accent-500" />
+                {t('مقارنة أسعار وتخطيط رحلات في مكان واحد', 'Fare comparison & trip planning in one place')}
               </div>
 
-              <h1 className="text-3xl sm:text-5xl lg:text-[52px] font-black leading-[1.18] tracking-tight text-white">
+              <h1 className="text-[2rem] leading-[1.25] sm:text-5xl sm:leading-[1.2] font-bold tracking-tight text-ink text-balance">
                 {lang === 'ar' ? (
                   <>
-                    قارن أرخص التذاكر
-                    <br />
-                    <span className="text-gradient-aurora">وخطّط رحلتك كاملة من أ إلى ي</span>
+                    سافر أبعد،{' '}
+                    <span className="text-brand-600">بسعر أذكى</span>
                   </>
                 ) : (
                   <>
-                    Compare Flight Fares
-                    <br />
-                    <span className="text-gradient-aurora">& Plan Your Entire Trip A–Z</span>
+                    Fly further,{' '}
+                    <span className="text-brand-600">pay smarter</span>
                   </>
                 )}
               </h1>
 
-              <p className="text-sm sm:text-base text-slate-300/90 leading-relaxed max-w-xl">
-                {lang === 'ar'
-                  ? 'ابحث وقارن أسعار التذاكر عبر أبرز شركات الطيران ومواقع الحجز، ثم أنشئ جدول رحلتك اليومي مع الفنادق، الميزانية التقديرية، المواصلات، متطلبات الدخول وقائمة الشنطة في مكان واحد.'
-                  : 'Compare flight fares across airlines and booking partners, then build a day-by-day itinerary with curated hotels, live budget tracking, transit notes, entry requirements, and packing lists.'}
+              <p className="text-base sm:text-lg text-slate-600 leading-relaxed max-w-xl">
+                {t(
+                  'نقارن لك أسعار التذاكر من شركات الطيران ومواقع الحجز، ثم نبني لك خطة رحلة يوماً بيوم تشمل الفنادق والميزانية والمواصلات ومتطلبات الدخول.',
+                  'We compare fares across airlines and booking sites, then build a day-by-day plan with hotels, budget, transport and entry requirements.'
+                )}
               </p>
 
-              {/* Quick Live Route Pill + One-Click Jump to Planner */}
-              <div className="flex flex-wrap items-center gap-3 pt-1">
+              <div className="flex flex-wrap items-center gap-3">
                 <button
                   type="button"
                   onClick={() => {
                     const cheapestOffer = searchResult.offers[0];
                     if (cheapestOffer) handlePlanWithFlight(cheapestOffer);
                   }}
-                  className="inline-flex items-center gap-2 rounded-2xl bg-gradient-to-r from-blue-600/25 to-amber-500/20 border border-amber-400/50 hover:border-amber-300 px-4 py-2.5 text-xs sm:text-sm font-extrabold text-white transition-all shadow-[0_8px_28px_-10px_rgba(245,158,11,0.4)]"
+                  className="btn-primary px-5 py-3 text-sm"
                 >
-                  <Compass className="h-4 w-4 text-amber-300" />
+                  <Compass className="h-4 w-4" />
                   <span>
-                    {lang === 'ar'
-                      ? `خطّط رحلة ${destAirport?.cityAr} من أ إلى ي`
-                      : `Plan Full ${destAirport?.cityEn} A-Z Trip`}
+                    {t(`خطّط رحلتك إلى ${destAirport?.cityAr ?? ''}`, `Plan a trip to ${destAirport?.cityEn ?? ''}`)}
                   </span>
-                  <span className="font-latin rounded-full bg-amber-400/20 px-2 py-0.5 text-[11px] text-amber-200">
+                  <span className="font-latin rounded-md bg-white/20 px-2 py-0.5 text-xs">
+                    {t('من ', 'from ')}
                     {formatMoney(searchResult.cheapestOverallSar, currency, lang)}
                   </span>
                 </button>
 
-                <button
-                  type="button"
-                  onClick={() => {
-                    setActiveView('explore');
-                    document
-                      .getElementById('workspace-stage')
-                      ?.scrollIntoView({ behavior: 'smooth' });
-                  }}
-                  className="inline-flex items-center gap-2 rounded-2xl bg-slate-900/80 border border-slate-700 hover:border-blue-400/60 px-4 py-2.5 text-xs sm:text-sm font-bold text-blue-200 transition-all"
-                >
-                  <Globe2 className="h-4 w-4 text-blue-400" />
-                  <span>
-                    {lang === 'ar' ? 'استكشف الوجهات حسب ميزانيتك' : 'Explore by Budget'}
-                  </span>
+                <button type="button" onClick={() => goToView('explore')} className="btn-secondary px-5 py-3 text-sm">
+                  <Globe2 className="h-4 w-4 text-brand-600" />
+                  <span>{t('استكشف حسب ميزانيتك', 'Explore by budget')}</span>
                 </button>
               </div>
 
-              {/* Trust Metrics */}
-              <div className="grid grid-cols-3 gap-3 pt-2 max-w-lg">
+              <dl className="grid grid-cols-3 gap-3 max-w-lg pt-2">
                 {[
-                  {
-                    icon: TrendingDown,
-                    val: '6+',
-                    ar: 'مواقع حجز تُقارن فورياً',
-                    en: 'Booking Sites Scanned',
-                    color: 'text-amber-400',
-                  },
-                  {
-                    icon: Globe2,
-                    val: '20',
-                    ar: 'وجهة عالمية بدليل أ-ي',
-                    en: 'Curated A-Z Guides',
-                    color: 'text-blue-400',
-                  },
-                  {
-                    icon: ShieldCheck,
-                    val: '100%',
-                    ar: 'حلال ومخصّص لرحلتك',
-                    en: 'Tailored & Transparent',
-                    color: 'text-indigo-300',
-                  },
+                  { icon: TrendingDown, val: '6+', ar: 'مواقع حجز نقارنها', en: 'Booking sites compared' },
+                  { icon: Globe2, val: '20', ar: 'وجهة بدليل سفر كامل', en: 'Destination guides' },
+                  { icon: ShieldCheck, val: '0', ar: 'رسوم خفية', en: 'Hidden fees' },
                 ].map((stat) => {
                   const Icon = stat.icon;
                   return (
-                    <div
-                      key={stat.en}
-                      className="rounded-2xl bg-slate-900/60 border border-slate-800/80 p-3"
-                    >
-                      <div className="flex items-center gap-1.5">
-                        <Icon className={`h-4 w-4 ${stat.color}`} />
-                        <span className="font-latin text-lg font-black text-white">
-                          {stat.val}
-                        </span>
-                      </div>
-                      <div className="text-[11px] text-slate-400 mt-0.5 leading-snug">
-                        {lang === 'ar' ? stat.ar : stat.en}
-                      </div>
+                    <div key={stat.en} className="rounded-xl border border-slate-200 bg-white p-3 shadow-[var(--shadow-card)]">
+                      <dt className="sr-only">{t(stat.ar, stat.en)}</dt>
+                      <dd className="flex items-center gap-1.5">
+                        <Icon className="h-4 w-4 text-brand-600" />
+                        <span className="font-latin text-lg font-bold text-ink">{stat.val}</span>
+                      </dd>
+                      <div className="text-xs text-slate-500 mt-0.5 leading-snug">{t(stat.ar, stat.en)}</div>
                     </div>
                   );
                 })}
-              </div>
+              </dl>
             </motion.div>
 
-            {/* Interactive 3D Globe Showcase */}
             <motion.div
-              initial={{ opacity: 0, scale: 0.94 }}
-              animate={{ opacity: 1, scale: 1 }}
-              transition={{ duration: 0.65 }}
-              className="lg:col-span-6 h-[350px] sm:h-[430px] lg:h-[470px] relative"
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              transition={{ duration: 0.5 }}
+              className="lg:col-span-6 h-[320px] sm:h-[420px] lg:h-[460px] relative min-w-0"
             >
               <Globe3D
                 originCode={searchParams.originCode}
@@ -522,7 +466,6 @@ export function App() {
             </motion.div>
           </div>
 
-          {/* Floating Wego-Style Search Bar */}
           <FlightSearchBar
             params={searchParams}
             onChange={(next) => {
@@ -535,71 +478,43 @@ export function App() {
         </div>
       </section>
 
-      {/* MAIN DYNAMIC WORKSPACE STAGE */}
-      <main id="workspace-stage" className="flex-1 mx-auto w-full max-w-7xl px-4 sm:px-6 pb-16">
-        {/* Contextual Workspace Switcher Banner */}
-        <div className="mb-6 flex flex-wrap items-center justify-between gap-3 border-b border-slate-800/80 pb-4 no-print">
-          <div className="flex items-center gap-2">
-            {(
-              [
-                {
-                  id: 'flights' as ActiveView,
-                  icon: Plane,
-                  ar: `الرحلات المتاحة (${searchResult.offers.length})`,
-                  en: `Flight Deals (${searchResult.offers.length})`,
-                },
-                {
-                  id: 'planner' as ActiveView,
-                  icon: Compass,
-                  ar: 'مخطط الرحلة من أ إلى ي',
-                  en: 'A-to-Z Trip Planner',
-                },
-                {
-                  id: 'explore' as ActiveView,
-                  icon: Globe2,
-                  ar: 'أرخص الوجهات 3D',
-                  en: '3D Budget Deals',
-                },
-              ]
-            ).map((tab) => {
+      {/* Workspace */}
+      <main id="workspace-stage" className="flex-1 mx-auto w-full max-w-7xl px-4 sm:px-6 pt-8 pb-16 scroll-mt-20">
+        <div className="mb-6 flex flex-wrap items-center justify-between gap-3 border-b border-slate-200 no-print">
+          <div className="flex items-center gap-1 overflow-x-auto -mb-px">
+            {navItems.map((tab) => {
               const Icon = tab.icon;
               const active = activeView === tab.id;
+              const label =
+                tab.id === 'flights'
+                  ? t(`${tab.ar} (${searchResult.offers.length})`, `${tab.en} (${searchResult.offers.length})`)
+                  : t(tab.ar, tab.en);
               return (
                 <button
                   key={tab.id}
                   type="button"
                   onClick={() => setActiveView(tab.id)}
-                  className={`inline-flex items-center gap-2 rounded-2xl px-4 py-2.5 text-xs sm:text-sm font-extrabold border transition-all ${
+                  className={`inline-flex shrink-0 items-center gap-2 border-b-2 px-4 py-3 text-sm font-semibold transition-colors ${
                     active
-                      ? 'bg-amber-400/18 border-amber-400 text-amber-200 shadow-[0_8px_24px_-10px_rgba(245,158,11,0.5)]'
-                      : 'bg-slate-900/60 border-slate-800 text-slate-400 hover:text-white hover:border-slate-700'
+                      ? 'border-brand-600 text-brand-700'
+                      : 'border-transparent text-slate-500 hover:text-ink hover:border-slate-300'
                   }`}
                 >
                   <Icon className="h-4 w-4" />
-                  <span>{lang === 'ar' ? tab.ar : tab.en}</span>
+                  <span>{label}</span>
                 </button>
               );
             })}
           </div>
 
-          <div className="text-xs text-slate-400">
-            {lang === 'ar' ? (
-              <>
-                المسار النشط:{' '}
-                <span className="font-bold text-white">
-                  {originAirport?.cityAr} ← {destAirport?.cityAr}
-                </span>{' '}
-                (<span className="font-latin text-amber-300">{searchResult.distanceKm} km</span>)
-              </>
-            ) : (
-              <>
-                Active Route:{' '}
-                <span className="font-bold text-white">
-                  {originAirport?.cityEn} → {destAirport?.cityEn}
-                </span>{' '}
-                (<span className="font-latin text-amber-300">{searchResult.distanceKm} km</span>)
-              </>
-            )}
+          <div className="pb-3 text-sm text-slate-500">
+            {t('المسار:', 'Route:')}{' '}
+            <span className="font-semibold text-ink">
+              {lang === 'ar'
+                ? `${originAirport?.cityAr} ← ${destAirport?.cityAr}`
+                : `${originAirport?.cityEn} → ${destAirport?.cityEn}`}
+            </span>{' '}
+            <span className="font-latin text-slate-400">· {searchResult.distanceKm.toLocaleString('en-US')} km</span>
           </div>
         </div>
 
@@ -607,10 +522,10 @@ export function App() {
           {activeView === 'flights' && (
             <motion.div
               key="view-flights"
-              initial={{ opacity: 0, y: 14 }}
+              initial={{ opacity: 0, y: 8 }}
               animate={{ opacity: 1, y: 0 }}
-              exit={{ opacity: 0, y: -12 }}
-              transition={{ duration: 0.25 }}
+              exit={{ opacity: 0 }}
+              transition={{ duration: 0.2 }}
             >
               <FlightResultsSection
                 params={searchParams}
@@ -634,10 +549,10 @@ export function App() {
           {activeView === 'planner' && (
             <motion.div
               key="view-planner"
-              initial={{ opacity: 0, y: 14 }}
+              initial={{ opacity: 0, y: 8 }}
               animate={{ opacity: 1, y: 0 }}
-              exit={{ opacity: 0, y: -12 }}
-              transition={{ duration: 0.25 }}
+              exit={{ opacity: 0 }}
+              transition={{ duration: 0.2 }}
             >
               <TripPlannerSection
                 key={activePlan.id}
@@ -657,10 +572,10 @@ export function App() {
           {activeView === 'explore' && (
             <motion.div
               key="view-explore"
-              initial={{ opacity: 0, y: 14 }}
+              initial={{ opacity: 0, y: 8 }}
               animate={{ opacity: 1, y: 0 }}
-              exit={{ opacity: 0, y: -12 }}
-              transition={{ duration: 0.25 }}
+              exit={{ opacity: 0 }}
+              transition={{ duration: 0.2 }}
             >
               <ExploreDealsSection
                 originCode={searchParams.originCode}
@@ -673,11 +588,8 @@ export function App() {
                 }
                 onSelectForFlights={(code) => {
                   setSearchParams((prev) => ({ ...prev, destinationCode: code }));
-                  setActiveView('flights');
+                  goToView('flights');
                   triggerScanEffect();
-                  document
-                    .getElementById('workspace-stage')
-                    ?.scrollIntoView({ behavior: 'smooth' });
                 }}
                 onSelectForPlan={handlePlanFromExplore}
               />
@@ -686,32 +598,50 @@ export function App() {
         </AnimatePresence>
       </main>
 
-      {/* Clean Sleek Footer */}
-      <footer className="border-t border-slate-800/80 bg-[#040610] py-8 no-print">
-        <div className="mx-auto max-w-7xl px-4 sm:px-6 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-slate-400">
-          <div className="flex items-center gap-2.5">
-            <span className="flex h-8 w-8 items-center justify-center rounded-xl bg-amber-400/15 border border-amber-400/40 text-amber-300">
-              <Plane className="h-4 w-4 -rotate-45" />
-            </span>
-            <div>
-              <span className="font-black text-white">
-                {lang === 'ar' ? 'أُفق (OFOQ)' : 'OFOQ Travel'}
-              </span>{' '}
-              —{' '}
-              {lang === 'ar'
-                ? 'مقارنة تذاكر الطيران وتخطيط الرحلات من أ إلى ي'
-                : 'Flight Fare Comparison & A-to-Z Trip Planning'}
+      {/* Footer */}
+      <footer className="border-t border-slate-200 bg-white no-print">
+        <div className="mx-auto max-w-7xl px-4 sm:px-6 py-10 grid grid-cols-1 sm:grid-cols-3 gap-8 text-sm">
+          <div className="space-y-3">
+            <div className="flex items-center gap-2.5">
+              <LogoMark className="h-8 w-8" />
+              <span className="text-base font-bold text-ink">{t('أُفق', 'Ofoq')}</span>
             </div>
+            <p className="text-slate-500 leading-relaxed max-w-xs">
+              {t(
+                'نقارن أسعار الطيران ونخطط رحلتك كاملة، بشفافية وبدون رسوم خفية.',
+                'Compare fares and plan your whole trip — transparent, with no hidden fees.'
+              )}
+            </p>
           </div>
-          <div className="text-[11px] text-slate-500">
-            {lang === 'ar'
-              ? '© 2026 أُفق — الأسعار المعروضة تقديرية لأغراض البحث وتخطيط الميزانية.'
-              : '© 2026 Ofoq — Estimated fares shown for route comparison & trip budgeting.'}
+          <div>
+            <h2 className="font-semibold text-ink mb-3">{t('الخدمات', 'Product')}</h2>
+            <ul className="space-y-2 text-slate-500">
+              {navItems.map((n) => (
+                <li key={n.id}>
+                  <button type="button" onClick={() => goToView(n.id)} className="hover:text-brand-700 transition-colors">
+                    {t(n.ar, n.en)}
+                  </button>
+                </li>
+              ))}
+            </ul>
+          </div>
+          <div>
+            <h2 className="font-semibold text-ink mb-3">{t('ملاحظة', 'Note')}</h2>
+            <p className="text-slate-500 leading-relaxed">
+              {t(
+                'الأسعار المعروضة تقديرية لأغراض المقارنة وتخطيط الميزانية، والسعر النهائي يحدده موقع الحجز.',
+                'Fares shown are estimates for comparison and budgeting; the final price is set by the booking site.'
+              )}
+            </p>
+          </div>
+        </div>
+        <div className="border-t border-slate-100">
+          <div className="mx-auto max-w-7xl px-4 sm:px-6 py-4 text-xs text-slate-400">
+            © {new Date().getFullYear()} {t('أُفق. جميع الحقوق محفوظة.', 'Ofoq. All rights reserved.')}
           </div>
         </div>
       </footer>
 
-      {/* Multi-Provider Flight Comparison Modal + 3D Boarding Pass */}
       <FlightDealModal
         offer={inspectingOffer}
         departDate={searchParams.departDate}
@@ -722,7 +652,6 @@ export function App() {
         onPlanTripWithFlight={handlePlanWithFlight}
       />
 
-      {/* Saved Trips & Price Alerts Drawer */}
       <SavedHubDrawer
         open={savedDrawerOpen}
         onClose={() => setSavedDrawerOpen(false)}

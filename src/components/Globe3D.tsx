@@ -69,16 +69,16 @@ function buildEarthTexture(): THREE.CanvasTexture {
   canvas.height = height;
   const ctx = canvas.getContext('2d')!;
 
-  // Deep midnight sapphire ocean
+  // Soft light-teal ocean with gentle shading
   const oceanGrad = ctx.createLinearGradient(0, 0, 0, height);
-  oceanGrad.addColorStop(0, '#04091b');
-  oceanGrad.addColorStop(0.5, '#081533');
-  oceanGrad.addColorStop(1, '#04091a');
+  oceanGrad.addColorStop(0, '#d6ecee');
+  oceanGrad.addColorStop(0.5, '#c4e3e6');
+  oceanGrad.addColorStop(1, '#d6ecee');
   ctx.fillStyle = oceanGrad;
   ctx.fillRect(0, 0, width, height);
 
-  // Subtle cobalt navigation grid
-  ctx.strokeStyle = 'rgba(96, 165, 250, 0.075)';
+  // Very faint teal graticule
+  ctx.strokeStyle = 'rgba(21, 127, 131, 0.07)';
   ctx.lineWidth = 1;
   for (let lat = -75; lat <= 75; lat += 15) {
     const y = ((90 - lat) / 180) * height;
@@ -110,15 +110,11 @@ function buildEarthTexture(): THREE.CanvasTexture {
     ctx.closePath();
   };
 
-  // Royal indigo-slate continents with champagne-gold coastal trim
-  const landGrad = ctx.createLinearGradient(0, 0, width, height);
-  landGrad.addColorStop(0, '#142144');
-  landGrad.addColorStop(0.5, '#1b2c59');
-  landGrad.addColorStop(1, '#121d3b');
-
-  ctx.fillStyle = landGrad;
-  ctx.strokeStyle = 'rgba(251, 191, 36, 0.36)';
-  ctx.lineWidth = 1.3;
+  // Light land fill with slate-300 coastlines
+  ctx.fillStyle = '#f8fafc';
+  ctx.strokeStyle = '#cbd5e1';
+  ctx.lineWidth = 1.2;
+  ctx.lineJoin = 'round';
 
   geo.features.forEach((f) => {
     const geom = f.geometry;
@@ -132,39 +128,6 @@ function buildEarthTexture(): THREE.CanvasTexture {
     ctx.stroke();
   });
 
-  // Warm city light clusters
-  const cityHubs: Array<[number, number, number]> = [
-    ...AIRPORTS.map((a): [number, number, number] => [a.lat, a.lng, 1.3]),
-    [35.7, 51.4, 0.8],
-    [28.6, 77.2, 1.0],
-    [31.2, 121.5, 1.05],
-    [37.56, 126.97, 1.0],
-    [52.52, 13.4, 0.9],
-    [40.41, -3.7, 0.9],
-    [34.05, -118.24, 1.0],
-    [-33.86, 151.2, 0.9],
-    [22.3, 114.2, 1.0],
-    [29.37, 47.98, 1.0],
-    [26.22, 50.58, 0.9],
-    [33.89, 35.5, 0.85],
-    [31.95, 35.91, 0.85],
-    [33.57, -7.59, 0.85],
-  ];
-
-  cityHubs.forEach(([lat, lng, intensity]) => {
-    const x = ((lng + 180) / 360) * width;
-    const y = ((90 - lat) / 180) * height;
-    const r = 15 * intensity;
-    const glow = ctx.createRadialGradient(x, y, 0.5, x, y, r);
-    glow.addColorStop(0, 'rgba(254, 243, 199, 0.95)');
-    glow.addColorStop(0.38, 'rgba(245, 158, 11, 0.45)');
-    glow.addColorStop(1, 'rgba(59, 130, 246, 0)');
-    ctx.fillStyle = glow;
-    ctx.beginPath();
-    ctx.arc(x, y, r, 0, Math.PI * 2);
-    ctx.fill();
-  });
-
   const tex = new THREE.CanvasTexture(canvas);
   tex.colorSpace = THREE.SRGBColorSpace;
   tex.anisotropy = 8;
@@ -174,19 +137,17 @@ function buildEarthTexture(): THREE.CanvasTexture {
 function buildAirplaneMesh(): THREE.Group {
   const plane = new THREE.Group();
 
+  // Ink fuselage with coral wings
   const bodyMat = new THREE.MeshStandardMaterial({
-    color: 0xffffff,
-    emissive: 0xfde68a,
-    emissiveIntensity: 0.5,
-    roughness: 0.2,
-    metalness: 0.65,
+    color: 0x0b1f33,
+    roughness: 0.5,
+    metalness: 0.1,
   });
 
   const accentMat = new THREE.MeshStandardMaterial({
-    color: 0xf59e0b,
-    emissive: 0xd97706,
-    emissiveIntensity: 0.75,
-    roughness: 0.25,
+    color: 0xf25c3b,
+    roughness: 0.45,
+    metalness: 0.05,
   });
 
   const fuselage = new THREE.Mesh(new THREE.ConeGeometry(0.022, 0.16, 8), bodyMat);
@@ -207,12 +168,54 @@ function buildAirplaneMesh(): THREE.Group {
 
   const beacon = new THREE.Mesh(
     new THREE.SphereGeometry(0.015, 8, 8),
-    new THREE.MeshBasicMaterial({ color: 0xfffbeb })
+    new THREE.MeshBasicMaterial({ color: 0xf25c3b })
   );
   beacon.position.set(0, 0, 0.04);
   plane.add(beacon);
 
   return plane;
+}
+
+// ---------------------------------------------------------------------------
+// Screen-space label collision helpers
+// ---------------------------------------------------------------------------
+const LABEL_HEIGHT = 28; // py-1 + text-xs line + price chip padding
+const LABEL_GAP = 4; // breathing room between pills
+const textWidthCache = new Map<string, number>();
+let measureCtx: CanvasRenderingContext2D | null = null;
+
+function measureText(text: string, font: string): number {
+  const key = `${font}|${text}`;
+  const cached = textWidthCache.get(key);
+  if (cached !== undefined) return cached;
+  if (!measureCtx) {
+    measureCtx = document.createElement('canvas').getContext('2d');
+  }
+  let width = text.length * 7;
+  if (measureCtx) {
+    measureCtx.font = font;
+    width = measureCtx.measureText(text).width;
+  }
+  textWidthCache.set(key, width);
+  return width;
+}
+
+const LABEL_FONT_LATIN_BOLD = "700 12px Inter, 'IBM Plex Sans Arabic', system-ui, sans-serif";
+const LABEL_FONT_BODY = "600 12px 'IBM Plex Sans Arabic', Inter, system-ui, sans-serif";
+const LABEL_FONT_PRICE = "600 12px Inter, 'IBM Plex Sans Arabic', system-ui, sans-serif";
+
+/** Approximate rendered pill width (mirrors the label markup below). */
+function estimateLabelWidth(
+  code: string,
+  city: string,
+  priceText: string | null,
+  showCity: boolean
+): number {
+  let w = 20 + 6; // px-2.5 on both sides + dot
+  w += 6 + measureText(code, LABEL_FONT_LATIN_BOLD) + code.length * 0.6; // gap + code (tracking)
+  if (showCity) w += 6 + measureText(city, LABEL_FONT_BODY);
+  if (priceText) w += 6 + 12 + measureText(priceText, LABEL_FONT_PRICE);
+  return Math.ceil(w);
 }
 
 function buildFlightArcCurve(from: THREE.Vector3, to: THREE.Vector3): THREE.CubicBezierCurve3 {
@@ -255,6 +258,11 @@ export const Globe3D: React.FC<Globe3DProps> = ({
   const rebuildArcsRef = useRef<(() => void) | null>(null);
   const controlsRef = useRef<OrbitControls | null>(null);
   const autoSpinRef = useRef(true);
+  const currencyRef = useRef(currency);
+
+  useEffect(() => {
+    currencyRef.current = currency;
+  }, [currency]);
 
   const routeStats = useMemo(() => {
     const o = AIRPORT_MAP[originCode] ?? AIRPORTS[0];
@@ -322,6 +330,7 @@ export const Globe3D: React.FC<Globe3DProps> = ({
     }
 
     renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    renderer.setClearColor(0x000000, 0); // Transparent: the light page shows through
     renderer.setSize(container.clientWidth, container.clientHeight);
     container.appendChild(renderer.domElement);
 
@@ -377,51 +386,29 @@ export const Globe3D: React.FC<Globe3DProps> = ({
     controls.addEventListener('start', onControlStart);
     controls.addEventListener('end', onControlEnd);
 
-    // Studio orbital lighting
-    scene.add(new THREE.AmbientLight(0xdbeafe, 1.45));
-    const keyLight = new THREE.DirectionalLight(0xfef3c7, 1.65);
+    // Soft, neutral daylight
+    scene.add(new THREE.AmbientLight(0xffffff, 1.9));
+    const keyLight = new THREE.DirectionalLight(0xffffff, 0.9);
     keyLight.position.set(6, 5, 6);
     scene.add(keyLight);
-    const rimLight = new THREE.DirectionalLight(0x3b82f6, 1.35);
-    rimLight.position.set(-6, -3, -5);
-    scene.add(rimLight);
-
-    // Deep space starfield
-    const starCount = 1100;
-    const starPositions = new Float32Array(starCount * 3);
-    for (let i = 0; i < starCount; i++) {
-      const r = 15 + Math.random() * 24;
-      const theta = Math.random() * Math.PI * 2;
-      const phi = Math.acos(2 * Math.random() - 1);
-      starPositions[i * 3] = r * Math.sin(phi) * Math.cos(theta);
-      starPositions[i * 3 + 1] = r * Math.cos(phi);
-      starPositions[i * 3 + 2] = r * Math.sin(phi) * Math.sin(theta);
-    }
-    const starGeo = new THREE.BufferGeometry();
-    starGeo.setAttribute('position', new THREE.BufferAttribute(starPositions, 3));
-    const starMat = new THREE.PointsMaterial({
-      color: 0xe2e8f0,
-      size: 0.05,
-      transparent: true,
-      opacity: 0.65,
-    });
-    const stars = new THREE.Points(starGeo, starMat);
-    scene.add(stars);
+    const fillLight = new THREE.DirectionalLight(0xeaf6f6, 0.35);
+    fillLight.position.set(-6, -3, -5);
+    scene.add(fillLight);
 
     // Earth Sphere
     const earthTexture = buildEarthTexture();
     const earthGeo = new THREE.SphereGeometry(GLOBE_RADIUS, 72, 72);
     const earthMat = new THREE.MeshPhongMaterial({
       map: earthTexture,
-      specular: new THREE.Color(0x2563eb),
-      shininess: 22,
-      emissive: new THREE.Color(0x050b1f),
-      emissiveIntensity: 0.5,
+      specular: new THREE.Color(0x1a2a2c),
+      shininess: 12,
+      emissive: new THREE.Color(0xffffff),
+      emissiveIntensity: 0.08,
     });
     const earthMesh = new THREE.Mesh(earthGeo, earthMat);
     scene.add(earthMesh);
 
-    // Royal Sapphire Fresnel Atmosphere Shader
+    // Very soft brand-teal halo (normal blending so it reads on a light page)
     const atmosphereGeo = new THREE.SphereGeometry(GLOBE_RADIUS * 1.13, 64, 64);
     const atmosphereMat = new THREE.ShaderMaterial({
       vertexShader: `
@@ -434,24 +421,24 @@ export const Globe3D: React.FC<Globe3DProps> = ({
       fragmentShader: `
         varying vec3 vNormal;
         void main() {
-          float intensity = pow(0.67 - dot(vNormal, vec3(0.0, 0.0, 1.0)), 3.1);
-          gl_FragColor = vec4(0.24, 0.54, 0.98, 1.0) * intensity * 1.35;
+          float intensity = clamp(pow(0.67 - dot(vNormal, vec3(0.0, 0.0, 1.0)), 3.1), 0.0, 1.0);
+          gl_FragColor = vec4(0.122, 0.624, 0.631, intensity * 0.32);
         }
       `,
-      blending: THREE.AdditiveBlending,
+      blending: THREE.NormalBlending,
       side: THREE.BackSide,
       transparent: true,
       depthWrite: false,
     });
     scene.add(new THREE.Mesh(atmosphereGeo, atmosphereMat));
 
-    // Subtle Champagne-Gold Orbital Ring
+    // Faint orbital guide ring
     const ringGeo = new THREE.RingGeometry(GLOBE_RADIUS * 1.24, GLOBE_RADIUS * 1.246, 128);
     const ringMat = new THREE.MeshBasicMaterial({
-      color: 0xfbbf24,
+      color: 0x157f83,
       side: THREE.DoubleSide,
       transparent: true,
-      opacity: 0.14,
+      opacity: 0.1,
     });
     const orbitalRing = new THREE.Mesh(ringGeo, ringMat);
     orbitalRing.rotation.x = Math.PI / 2.25;
@@ -468,17 +455,17 @@ export const Globe3D: React.FC<Globe3DProps> = ({
 
     AIRPORTS.forEach((ap) => {
       const pos = latLngToVector3(ap.lat, ap.lng, GLOBE_RADIUS + 0.025);
-      const mat = new THREE.MeshBasicMaterial({ color: 0x60a5fa });
+      const mat = new THREE.MeshBasicMaterial({ color: 0x157f83 });
       const mesh = new THREE.Mesh(pinGeo, mat);
       mesh.position.copy(pos);
       mesh.userData = { code: ap.code };
       pinsGroup.add(mesh);
 
       const rMat = new THREE.MeshBasicMaterial({
-        color: 0xfbbf24,
+        color: 0x157f83,
         side: THREE.DoubleSide,
         transparent: true,
-        opacity: 0.65,
+        opacity: 0.5,
       });
       const ring = new THREE.Mesh(pulseRingGeo, rMat);
       ring.position.copy(latLngToVector3(ap.lat, ap.lng, GLOBE_RADIUS + 0.028));
@@ -502,9 +489,9 @@ export const Globe3D: React.FC<Globe3DProps> = ({
       const dot = new THREE.Mesh(
         trailDotGeo,
         new THREE.MeshBasicMaterial({
-          color: i % 2 === 0 ? 0xfef3c7 : 0xf59e0b,
+          color: i % 2 === 0 ? 0xfb7a5b : 0xf25c3b,
           transparent: true,
-          opacity: 0.9,
+          opacity: 0.75,
         })
       );
       scene.add(dot);
@@ -540,28 +527,28 @@ export const Globe3D: React.FC<Globe3DProps> = ({
         const withinBudget = !budget || !price || price <= budget;
 
         if (code === oCode) {
-          mat.color.setHex(0x60a5fa); // Royal Sky Blue Origin
-          rMat.color.setHex(0x60a5fa);
+          mat.color.setHex(0x157f83); // Brand teal origin
+          rMat.color.setHex(0x157f83);
           mesh.scale.setScalar(1.45);
           ring.visible = true;
         } else if (code === dCode) {
-          mat.color.setHex(0xfbbf24); // Champagne Gold Destination
-          rMat.color.setHex(0xf59e0b);
-          mesh.scale.setScalar(1.55);
+          mat.color.setHex(0x14666b); // Brand-700 destination, coral ring
+          rMat.color.setHex(0xf25c3b);
+          mesh.scale.setScalar(1.6);
           ring.visible = true;
         } else if (withinBudget) {
-          mat.color.setHex(0x93c5fd);
-          rMat.color.setHex(0x60a5fa);
+          mat.color.setHex(0x1f9fa1);
+          rMat.color.setHex(0x157f83);
           mesh.scale.setScalar(0.88);
           ring.visible = false;
         } else {
-          mat.color.setHex(0x475569);
+          mat.color.setHex(0x94a3b8);
           mesh.scale.setScalar(0.6);
           ring.visible = false;
         }
       });
 
-      // Ambient sapphire route network
+      // Faint teal route network
       AIRPORTS.forEach((ap) => {
         if (ap.code === oCode || ap.code === dCode) return;
         const price = prices?.[ap.code];
@@ -572,28 +559,28 @@ export const Globe3D: React.FC<Globe3DProps> = ({
         const pts = curve.getPoints(44);
         const geo = new THREE.BufferGeometry().setFromPoints(pts);
         const mat = new THREE.LineBasicMaterial({
-          color: 0x60a5fa,
+          color: 0x157f83,
           transparent: true,
-          opacity: 0.2,
+          opacity: 0.16,
         });
         routesGroup.add(new THREE.Line(geo, mat));
       });
 
-      // Active Hero Route: Champagne Gold tube + subtle warm glow
+      // Active route: solid coral arc + faint coral underlay
       activeCurve = buildFlightArcCurve(oPos, dPos);
-      const tubeGeo = new THREE.TubeGeometry(activeCurve, 64, 0.015, 8, false);
+      const tubeGeo = new THREE.TubeGeometry(activeCurve, 64, 0.014, 8, false);
       const tubeMat = new THREE.MeshBasicMaterial({
-        color: 0xfbbf24,
+        color: 0xf25c3b,
         transparent: true,
-        opacity: 0.95,
+        opacity: 1,
       });
       routesGroup.add(new THREE.Mesh(tubeGeo, tubeMat));
 
-      const haloGeo = new THREE.TubeGeometry(activeCurve, 64, 0.032, 8, false);
+      const haloGeo = new THREE.TubeGeometry(activeCurve, 64, 0.028, 8, false);
       const haloMat = new THREE.MeshBasicMaterial({
-        color: 0xf59e0b,
+        color: 0xf25c3b,
         transparent: true,
-        opacity: 0.22,
+        opacity: 0.14,
       });
       routesGroup.add(new THREE.Mesh(haloGeo, haloMat));
     };
@@ -686,18 +673,17 @@ export const Globe3D: React.FC<Globe3DProps> = ({
       controls.update();
 
       orbitalRing.rotation.z += 0.001;
-      stars.rotation.y -= 0.0002;
 
-      // Pulse active airport rings
-      const pulseScale = 1 + 0.42 * Math.sin(clock * 3.2);
+      // Gentle pulse on origin/destination rings
+      const pulseScale = 1 + 0.25 * Math.sin(clock * 2.4);
       pinMeshes.forEach(({ ring, code }) => {
         if (code === propsRef.current.originCode || code === propsRef.current.destinationCode) {
           ring.scale.setScalar(pulseScale);
-          (ring.material as THREE.MeshBasicMaterial).opacity = 0.78 - 0.42 * Math.sin(clock * 3.2);
+          (ring.material as THREE.MeshBasicMaterial).opacity = 0.55 - 0.25 * Math.sin(clock * 2.4);
         }
       });
 
-      // Animate 3D jet along active flight curve
+      // Animate the plane along the active flight curve
       if (activeCurve) {
         const t = (clock * 0.2) % 1;
         const pos = activeCurve.getPoint(t);
@@ -771,7 +757,41 @@ export const Globe3D: React.FC<Globe3DProps> = ({
           });
         });
 
-        setLabels(nextLabels);
+        // Collision avoidance: origin, destination, then cheapest price first.
+        // Any pill overlapping an already-placed one is hidden (its globe dot stays).
+        nextLabels.sort((a, b) => {
+          const rank = (l: ScreenLabel) => (l.isOrigin ? 0 : l.isDest ? 1 : 2);
+          const r = rank(a) - rank(b);
+          if (r !== 0) return r;
+          const pa = a.priceSar ?? Number.POSITIVE_INFINITY;
+          const pb = b.priceSar ?? Number.POSITIVE_INFINITY;
+          if (pa !== pb) return pa - pb;
+          return a.code.localeCompare(b.code);
+        });
+
+        const showCity = window.matchMedia('(min-width: 640px)').matches;
+        const placed: Array<{ l: number; r: number; t: number; b: number }> = [];
+        const visibleLabels: ScreenLabel[] = [];
+        for (const lbl of nextLabels) {
+          const priceText =
+            lbl.priceSar && !lbl.isOrigin ? formatMoney(lbl.priceSar, currencyRef.current, curLang) : null;
+          const lw = estimateLabelWidth(lbl.code, lbl.city, priceText, showCity);
+          // Matches CSS transform: translate(-50%, -125%)
+          const rect = {
+            l: lbl.x - lw / 2 - LABEL_GAP / 2,
+            r: lbl.x + lw / 2 + LABEL_GAP / 2,
+            t: lbl.y - LABEL_HEIGHT * 1.25 - LABEL_GAP / 2,
+            b: lbl.y - LABEL_HEIGHT * 0.25 + LABEL_GAP / 2,
+          };
+          const overlaps = placed.some(
+            (p) => rect.l < p.r && rect.r > p.l && rect.t < p.b && rect.b > p.t
+          );
+          if (overlaps) continue;
+          placed.push(rect);
+          visibleLabels.push(lbl);
+        }
+
+        setLabels(visibleLabels);
       }
     };
 
@@ -794,8 +814,6 @@ export const Globe3D: React.FC<Globe3DProps> = ({
       atmosphereMat.dispose();
       ringGeo.dispose();
       ringMat.dispose();
-      starGeo.dispose();
-      starMat.dispose();
       pinGeo.dispose();
       pulseRingGeo.dispose();
       trailDotGeo.dispose();
@@ -813,24 +831,24 @@ export const Globe3D: React.FC<Globe3DProps> = ({
 
   return (
     <div className={`relative w-full h-full select-none ${className}`}>
-      {/* Ambient Royal Sapphire + Champagne Gold glow behind globe */}
+      {/* Very soft brand-teal wash behind the globe */}
       <div
-        className="pointer-events-none absolute inset-0 rounded-full opacity-55 blur-3xl"
+        className="pointer-events-none absolute inset-0 rounded-full opacity-60 blur-3xl"
         style={{
           background:
-            'radial-gradient(circle at 50% 50%, rgba(59, 130, 246, 0.24), rgba(245, 158, 11, 0.1) 46%, transparent 72%)',
+            'radial-gradient(circle at 50% 50%, rgba(31, 159, 161, 0.12), rgba(31, 159, 161, 0.04) 48%, transparent 70%)',
         }}
       />
 
       {webglError ? (
-        <div className="flex items-center justify-center w-full h-full text-slate-400 text-sm">
-          {lang === 'ar' ? 'العرض ثلاثي الأبعاد يتطلب WebGL' : '3D view requires WebGL'}
+        <div className="flex items-center justify-center w-full h-full text-slate-500 text-sm">
+          {lang === 'ar' ? 'الخريطة التفاعلية تتطلب WebGL' : 'The interactive globe requires WebGL'}
         </div>
       ) : (
         <div ref={containerRef} className="w-full h-full cursor-grab active:cursor-grabbing" />
       )}
 
-      {/* Projected Interactive City & Fare Pins */}
+      {/* Projected city & fare pins */}
       <div className="pointer-events-none absolute inset-0 overflow-hidden">
         {labels.map((lbl) => {
           const isHovered = hoveredCode === lbl.code;
@@ -844,29 +862,33 @@ export const Globe3D: React.FC<Globe3DProps> = ({
               style={{
                 transform: `translate3d(${lbl.x}px, ${lbl.y}px, 0) translate(-50%, -125%)`,
               }}
-              className={`pointer-events-auto absolute top-0 left-0 flex items-center gap-1.5 rounded-full px-2.5 py-1 text-[11px] font-semibold backdrop-blur-md transition-colors duration-200 ${
-                lbl.isOrigin
-                  ? 'bg-blue-500/25 border border-blue-400/75 text-blue-100 shadow-[0_0_18px_rgba(59,130,246,0.45)] z-30'
-                  : lbl.isDest
-                  ? 'bg-amber-400/22 border border-amber-400/85 text-amber-100 shadow-[0_0_22px_rgba(245,158,11,0.5)] z-30'
+              className={`pointer-events-auto absolute top-0 left-0 flex items-center gap-1.5 whitespace-nowrap rounded-full border px-2.5 py-1 text-xs font-semibold transition-colors duration-150 ${
+                lbl.isDest
+                  ? 'bg-brand-700 border-brand-700 text-white shadow-[var(--shadow-raised)] z-30'
+                  : lbl.isOrigin
+                  ? 'bg-white border-brand-600 text-ink shadow-sm z-30'
                   : isHovered
-                  ? 'bg-indigo-500/35 border border-blue-300 text-white z-20'
-                  : 'bg-slate-950/75 border border-slate-600/45 text-slate-200 hover:border-amber-400/70 hover:bg-slate-900/95 z-10'
+                  ? 'bg-brand-50 border-brand-300 text-ink shadow-sm z-20'
+                  : 'bg-white border-slate-200 text-ink shadow-sm hover:border-brand-300 hover:bg-brand-50 z-10'
               }`}
             >
               <span
-                className={`h-1.5 w-1.5 rounded-full ${
-                  lbl.isOrigin
-                    ? 'bg-blue-400'
-                    : lbl.isDest
-                    ? 'bg-amber-400'
-                    : 'bg-sky-300'
+                className={`h-1.5 w-1.5 shrink-0 rounded-full ${
+                  lbl.isDest ? 'bg-white' : lbl.isOrigin ? 'bg-brand-600' : 'bg-brand-500'
                 }`}
               />
-              <span className="font-latin font-bold tracking-wider">{lbl.code}</span>
-              <span className="hidden sm:inline opacity-90">{lbl.city}</span>
+              <span className="font-latin font-bold tracking-wide">{lbl.code}</span>
+              <span
+                className={`hidden sm:inline font-medium ${lbl.isDest ? 'text-white/90' : 'text-slate-600'}`}
+              >
+                {lbl.city}
+              </span>
               {lbl.priceSar && !lbl.isOrigin && (
-                <span className="font-latin rounded-full bg-amber-400/20 px-1.5 py-0.5 text-[10px] text-amber-200">
+                <span
+                  className={`font-latin rounded-full px-1.5 py-0.5 text-xs font-semibold ${
+                    lbl.isDest ? 'bg-white/15 text-white' : 'bg-slate-100 text-slate-700'
+                  }`}
+                >
                   {formatMoney(lbl.priceSar, currency, lang)}
                 </span>
               )}
@@ -875,31 +897,34 @@ export const Globe3D: React.FC<Globe3DProps> = ({
         })}
       </div>
 
-      {/* Tactile Camera Control Dock (Zoom, Recenter, Auto-Orbit Toggle) */}
+      {/* Camera controls (zoom, recenter, auto-rotate toggle) */}
       <div className="absolute top-3 end-3 z-20 flex flex-col gap-1.5">
         <button
           type="button"
           onClick={() => handleZoom(-0.75)}
           title={lang === 'ar' ? 'تقريب' : 'Zoom in'}
-          className="h-8 w-8 rounded-xl bg-slate-950/75 border border-slate-700/70 hover:border-amber-400/70 text-slate-200 hover:text-amber-300 backdrop-blur-md flex items-center justify-center transition-colors"
+          aria-label={lang === 'ar' ? 'تقريب' : 'Zoom in'}
+          className="h-9 w-9 rounded-lg bg-white border border-slate-200 text-ink shadow-sm hover:border-brand-300 hover:text-brand-700 flex items-center justify-center transition-colors"
         >
-          <Plus className="h-3.5 w-3.5" />
+          <Plus className="h-4 w-4" />
         </button>
         <button
           type="button"
           onClick={() => handleZoom(0.75)}
           title={lang === 'ar' ? 'تبعيد' : 'Zoom out'}
-          className="h-8 w-8 rounded-xl bg-slate-950/75 border border-slate-700/70 hover:border-amber-400/70 text-slate-200 hover:text-amber-300 backdrop-blur-md flex items-center justify-center transition-colors"
+          aria-label={lang === 'ar' ? 'تبعيد' : 'Zoom out'}
+          className="h-9 w-9 rounded-lg bg-white border border-slate-200 text-ink shadow-sm hover:border-brand-300 hover:text-brand-700 flex items-center justify-center transition-colors"
         >
-          <Minus className="h-3.5 w-3.5" />
+          <Minus className="h-4 w-4" />
         </button>
         <button
           type="button"
           onClick={handleRecenter}
           title={lang === 'ar' ? 'توسيط المسار' : 'Center route'}
-          className="h-8 w-8 rounded-xl bg-slate-950/75 border border-slate-700/70 hover:border-blue-400/70 text-slate-200 hover:text-blue-300 backdrop-blur-md flex items-center justify-center transition-colors"
+          aria-label={lang === 'ar' ? 'توسيط المسار' : 'Center route'}
+          className="h-9 w-9 rounded-lg bg-white border border-slate-200 text-ink shadow-sm hover:border-brand-300 hover:text-brand-700 flex items-center justify-center transition-colors"
         >
-          <Crosshair className="h-3.5 w-3.5" />
+          <Crosshair className="h-4 w-4" />
         </button>
         <button
           type="button"
@@ -913,36 +938,45 @@ export const Globe3D: React.FC<Globe3DProps> = ({
               ? 'تشغيل الدوران التلقائي'
               : 'Resume rotation'
           }
-          className="h-8 w-8 rounded-xl bg-slate-950/75 border border-slate-700/70 hover:border-blue-400/70 text-slate-200 hover:text-blue-300 backdrop-blur-md flex items-center justify-center transition-colors"
+          aria-label={
+            autoSpin
+              ? lang === 'ar'
+                ? 'إيقاف الدوران التلقائي'
+                : 'Pause rotation'
+              : lang === 'ar'
+              ? 'تشغيل الدوران التلقائي'
+              : 'Resume rotation'
+          }
+          className="h-9 w-9 rounded-lg bg-white border border-slate-200 text-ink shadow-sm hover:border-brand-300 hover:text-brand-700 flex items-center justify-center transition-colors"
         >
-          {autoSpin ? <Pause className="h-3.5 w-3.5" /> : <Play className="h-3.5 w-3.5" />}
+          {autoSpin ? <Pause className="h-4 w-4" /> : <Play className="h-4 w-4" />}
         </button>
       </div>
 
-      {/* Route Telemetry HUD Badge */}
-      <div className="pointer-events-none absolute bottom-3 left-1/2 -translate-x-1/2 z-20 flex items-center gap-3 rounded-full glass-card px-4 py-1.5 text-xs border-amber-400/30 whitespace-nowrap">
-        <span className="flex items-center gap-1.5 text-blue-300 font-bold font-latin">
-          <span className="h-2 w-2 rounded-full bg-blue-400 animate-pulse" />
+      {/* Route info chip */}
+      <div className="pointer-events-none absolute bottom-3 left-1/2 -translate-x-1/2 z-20 flex max-w-[calc(100%-1.5rem)] items-center gap-2.5 sm:gap-3 rounded-full bg-white border border-slate-200 shadow-sm px-4 py-1.5 text-xs whitespace-nowrap">
+        <span className="flex items-center gap-1.5 text-ink font-bold font-latin">
+          <span className="h-2 w-2 rounded-full bg-brand-600" />
           {routeStats.o.code}
         </span>
-        <span className="text-amber-400">✈</span>
-        <span className="flex items-center gap-1.5 text-amber-300 font-bold font-latin">
+        <span className="text-accent-500">✈</span>
+        <span className="flex items-center gap-1.5 text-ink font-bold font-latin">
           {routeStats.d.code}
-          <span className="h-2 w-2 rounded-full bg-amber-400 animate-pulse" />
+          <span className="h-2 w-2 rounded-full bg-accent-500" />
         </span>
-        <span className="h-3 w-px bg-slate-700" />
-        <span className="text-slate-300 font-latin">
+        <span className="h-3 w-px bg-slate-200" />
+        <span className="text-slate-600 font-latin">
           {routeStats.km.toLocaleString('en-US')} {lang === 'ar' ? 'كم' : 'km'}
         </span>
         <span className="hidden sm:inline text-slate-400">•</span>
-        <span className="hidden sm:inline text-blue-300 font-latin">
+        <span className="hidden sm:inline text-slate-600 font-latin">
           ~{routeStats.estHours} {lang === 'ar' ? 'ساعة طيران' : 'h flight'}
         </span>
       </div>
 
-      {/* Subtle Interaction Hint */}
-      <div className="pointer-events-none absolute top-3 start-3 z-20 rounded-full bg-slate-950/70 border border-slate-700/55 px-3 py-1 text-[11px] text-slate-300 backdrop-blur-md">
-        {lang === 'ar' ? 'اسحب لتدوير الكرة • اضغط على أي مدينة' : 'Drag to orbit • Click any city'}
+      {/* Interaction hint */}
+      <div className="pointer-events-none absolute top-3 start-3 z-20 max-w-[calc(100%-4.5rem)] truncate rounded-full bg-white/90 border border-slate-200 shadow-sm px-3 py-1 text-xs text-slate-600">
+        {lang === 'ar' ? 'اسحب لتدوير الكرة • اضغط على أي مدينة' : 'Drag to rotate • Click any city'}
       </div>
     </div>
   );

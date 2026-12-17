@@ -4,7 +4,7 @@ import { Compass, Flame, Globe2, Plane, SlidersHorizontal, Sparkles } from 'luci
 import { AIRPORT_MAP } from '../data/airports';
 import type { CurrencyCode, Language } from '../types/travel';
 import { formatDuration, formatMoney } from '../utils/currency';
-import { Globe3D } from './Globe3D';
+import { Globe3D } from './LazyGlobe';
 import { TiltCard3D } from './TiltCard3D';
 
 export interface ExploreDealItem {
@@ -63,37 +63,43 @@ export const ExploreDealsSection: React.FC<ExploreDealsSectionProps> = ({
     });
   }, [deals, maxBudgetSar, regionFilter]);
 
+  const cheapestPrice = useMemo(
+    () =>
+      filteredDeals.length > 0
+        ? Math.min(...filteredDeals.map((d) => d.cheapestRoundTripSar))
+        : null,
+    [filteredDeals]
+  );
+
   return (
     <section id="explore-deals" className="space-y-6">
-      {/* Interactive 3D Budget Explorer Header + Globe */}
-      <div className="glass-panel rounded-3xl p-5 sm:p-6 border-amber-400/20">
+      {/* Budget explorer header + globe */}
+      <div className="glass-panel rounded-2xl p-4 sm:p-6">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
-          <div className="lg:col-span-5 space-y-4">
-            <div className="inline-flex items-center gap-2 rounded-full bg-amber-400/15 border border-amber-400/35 px-3 py-1 text-xs font-bold text-amber-300">
+          <div className="lg:col-span-5 space-y-4 min-w-0">
+            <div className="inline-flex items-center gap-2 rounded-full bg-brand-50 border border-brand-100 px-3 py-1 text-xs font-semibold text-brand-700">
               <Globe2 className="h-3.5 w-3.5" />
-              {lang === 'ar'
-                ? 'خريطة 3D لاستكشاف أرخص الوجهات حسب ميزانيتك'
-                : '3D Budget Explorer Map'}
+              {lang === 'ar' ? 'استكشف الوجهات' : 'Explore'}
             </div>
-            <h2 className="text-2xl sm:text-3xl font-black text-white leading-tight">
+            <h2 className="text-2xl sm:text-3xl font-bold text-ink leading-tight">
               {lang === 'ar'
                 ? `إلى أين يمكنك السفر من ${origin?.cityAr} الآن؟`
                 : `Where can you fly from ${origin?.cityEn} right now?`}
             </h2>
-            <p className="text-xs sm:text-sm text-slate-300 leading-relaxed">
+            <p className="text-sm text-slate-600 leading-relaxed">
               {lang === 'ar'
-                ? 'حرّك شريط الميزانية لتضيء الكرة الأرضية ثلاثية الأبعاد بالوجهات المتاحة بسعر أقل من ميزانيتك، واضغط على أي مدينة لرؤية أرخص تذاكرها أو تخطيط رحلتها بالكامل!'
-                : 'Slide your max flight budget to illuminate every reachable city on the 3D globe, then jump straight into cheapest fares or an A-to-Z trip plan!'}
+                ? 'حدّد ميزانيتك لتذكرة الذهاب والعودة لترى الوجهات المتاحة ضمنها، ثم اختر مدينة لعرض أرخص الرحلات أو لتخطيط رحلتك.'
+                : 'Set your round-trip budget to see which destinations fit, then pick a city to compare fares or plan your trip.'}
             </p>
 
-            {/* Budget Slider */}
-            <div className="rounded-2xl bg-slate-900/80 border border-slate-700/70 p-4 space-y-2.5">
-              <div className="flex items-center justify-between text-xs font-bold">
-                <span className="text-slate-300 flex items-center gap-1.5">
-                  <SlidersHorizontal className="h-3.5 w-3.5 text-amber-400" />
-                  {lang === 'ar' ? 'أقصى ميزانية لتذكرة الذهاب والعودة' : 'Max Round-Trip Ticket Budget'}
+            {/* Budget slider */}
+            <div className="rounded-xl bg-slate-50 border border-slate-200 p-4 space-y-3">
+              <div className="flex flex-wrap items-center justify-between gap-2 text-xs font-semibold">
+                <span className="text-slate-600 flex items-center gap-1.5 min-w-0">
+                  <SlidersHorizontal className="h-3.5 w-3.5 text-brand-600 shrink-0" />
+                  {lang === 'ar' ? 'أقصى ميزانية لتذكرة الذهاب والعودة' : 'Max round-trip budget'}
                 </span>
-                <span className="font-latin text-base font-black text-amber-300">
+                <span className="font-latin text-base font-bold text-ink">
                   {formatMoney(maxBudgetSar, currency, lang)}
                 </span>
               </div>
@@ -106,9 +112,9 @@ export const ExploreDealsSection: React.FC<ExploreDealsSectionProps> = ({
                 onChange={(e) => setMaxBudgetSar(Number(e.target.value))}
                 className="w-full ofoq-range"
               />
-              <div className="flex justify-between text-[11px] text-slate-400 font-latin">
+              <div className="flex justify-between gap-2 text-xs text-slate-500 font-latin">
                 <span>{formatMoney(700, currency, lang)}</span>
-                <span className="text-blue-300 font-bold">
+                <span className="text-brand-700 font-semibold text-center">
                   {filteredDeals.length}{' '}
                   {lang === 'ar' ? 'وجهة ضمن ميزانيتك' : 'destinations in budget'}
                 </span>
@@ -116,8 +122,8 @@ export const ExploreDealsSection: React.FC<ExploreDealsSectionProps> = ({
               </div>
             </div>
 
-            {/* Region Filter Pills */}
-            <div className="flex flex-wrap gap-1.5">
+            {/* Region filter pills */}
+            <div className="flex flex-wrap gap-2">
               {[
                 { id: 'all', ar: 'كل العالم', en: 'Worldwide' },
                 { id: 'gulf_mena', ar: 'الخليج والعرب', en: 'GCC & MENA' },
@@ -129,10 +135,10 @@ export const ExploreDealsSection: React.FC<ExploreDealsSectionProps> = ({
                   key={reg.id}
                   type="button"
                   onClick={() => setRegionFilter(reg.id)}
-                  className={`rounded-full px-3 py-1.5 text-xs font-bold border transition-all ${
+                  className={`rounded-full px-3 py-1.5 text-xs font-semibold border transition-colors ${
                     regionFilter === reg.id
-                      ? 'bg-amber-400/20 border-amber-400 text-amber-200'
-                      : 'bg-slate-900/70 border-slate-800 text-slate-300 hover:border-slate-600'
+                      ? 'bg-brand-50 border-brand-600 text-brand-700'
+                      : 'bg-white border-slate-200 text-slate-600 hover:border-slate-300 hover:bg-slate-50'
                   }`}
                 >
                   {lang === 'ar' ? reg.ar : reg.en}
@@ -141,7 +147,7 @@ export const ExploreDealsSection: React.FC<ExploreDealsSectionProps> = ({
             </div>
           </div>
 
-          <div className="lg:col-span-7 h-[340px] sm:h-[400px] rounded-3xl overflow-hidden bg-slate-950/60 border border-slate-800/80">
+          <div className="lg:col-span-7 h-[300px] sm:h-[400px] rounded-xl overflow-hidden bg-slate-50 border border-slate-200 min-w-0">
             <Globe3D
               originCode={originCode}
               destinationCode={activeDestinationCode}
@@ -156,22 +162,23 @@ export const ExploreDealsSection: React.FC<ExploreDealsSectionProps> = ({
         </div>
       </div>
 
-      {/* 3D Tilt Destination Deals Grid */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
+      {/* Destination deals grid */}
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
         {filteredDeals.map((deal, idx) => {
           const ap = AIRPORT_MAP[deal.destinationCode];
           if (!ap) return null;
+          const isCheapest = cheapestPrice !== null && deal.cheapestRoundTripSar === cheapestPrice;
           return (
             <motion.div
               key={deal.destinationCode}
-              initial={{ opacity: 0, y: 18 }}
+              initial={{ opacity: 0, y: 8 }}
               animate={{ opacity: 1, y: 0 }}
-              transition={{ delay: Math.min(idx * 0.05, 0.35) }}
+              transition={{ duration: 0.25, delay: Math.min(idx * 0.03, 0.2) }}
             >
-              <TiltCard3D maxTilt={8} className="rounded-3xl h-full">
-                <div className="h-full rounded-3xl glass-card overflow-hidden border-slate-700/60 hover:border-amber-400/60 transition-all flex flex-col justify-between">
-                  {/* Visual Cover */}
-                  <div className="relative h-44 overflow-hidden">
+              <TiltCard3D maxTilt={2} className="rounded-xl h-full">
+                <div className="h-full rounded-xl bg-white border border-slate-200 shadow-[var(--shadow-card)] hover:shadow-[var(--shadow-raised)] hover:border-slate-300 overflow-hidden transition-all flex flex-col">
+                  {/* Cover image */}
+                  <div className="relative h-40 overflow-hidden bg-slate-100">
                     {!brokenImages[ap.code] && (
                       <img
                         src={ap.imageUrl}
@@ -179,64 +186,61 @@ export const ExploreDealsSection: React.FC<ExploreDealsSectionProps> = ({
                         onError={() =>
                           setBrokenImages((prev) => ({ ...prev, [ap.code]: true }))
                         }
-                        className="w-full h-full object-cover transition-transform duration-700 hover:scale-110"
+                        className="w-full h-full object-cover transition-transform duration-500 hover:scale-105"
                       />
                     )}
-                    <div
-                      className={`absolute inset-0 bg-gradient-to-t from-[#050814] via-[#050814]/40 to-transparent`}
-                    />
-                    <div
-                      className={`absolute inset-0 bg-gradient-to-br ${ap.heroGradient} opacity-45`}
-                    />
 
                     {/* Badges */}
-                    <div className="absolute top-3 inset-x-3 flex items-center justify-between">
-                      <span className="inline-flex items-center gap-1 rounded-full bg-rose-500/90 px-2.5 py-1 text-[11px] font-black text-white shadow-lg">
+                    <div className="absolute top-3 inset-x-3 flex items-center justify-between gap-2">
+                      <span className="inline-flex items-center gap-1 rounded-full bg-white px-2.5 py-1 text-xs font-semibold text-emerald-700 shadow-sm">
                         <Flame className="h-3 w-3" />
-                        -{deal.discountPercent}%
+                        <span className="font-latin">-{deal.discountPercent}%</span>
                       </span>
-                      <span className="rounded-full bg-slate-950/80 backdrop-blur-md border border-slate-600/60 px-2.5 py-1 text-[11px] font-bold text-blue-200 font-latin">
+                      <span className="rounded-full bg-white/95 px-2.5 py-1 text-xs font-semibold text-ink font-latin shadow-sm truncate">
                         {ap.code} • {formatDuration(deal.flightTimeMin, lang)}
                       </span>
                     </div>
-
-                    <div className="absolute bottom-3 inset-x-4 flex items-end justify-between">
-                      <div>
-                        <h3 className="text-xl font-black text-white">
-                          {lang === 'ar' ? ap.cityAr : ap.cityEn}
-                        </h3>
-                        <p className="text-xs text-slate-300">
-                          {lang === 'ar' ? ap.countryAr : ap.countryEn}
-                        </p>
-                      </div>
-                      <div className="text-end">
-                        <div className="text-[10px] text-slate-300">
-                          {lang === 'ar' ? 'تبدأ من' : 'From'}
-                        </div>
-                        <div className="font-latin text-xl font-black text-amber-300">
-                          {formatMoney(deal.cheapestRoundTripSar, currency, lang)}
-                        </div>
-                      </div>
-                    </div>
                   </div>
 
-                  {/* Body + Actions */}
-                  <div className="p-4 space-y-3.5 flex-1 flex flex-col justify-between">
+                  {/* Body + actions */}
+                  <div className="p-4 space-y-3 flex-1 flex flex-col justify-between">
                     <div className="space-y-2">
-                      <p className="text-xs text-slate-300 line-clamp-2 leading-relaxed">
+                      <div className="flex items-start justify-between gap-3">
+                        <div className="min-w-0">
+                          <h3 className="text-lg font-bold text-ink truncate">
+                            {lang === 'ar' ? ap.cityAr : ap.cityEn}
+                          </h3>
+                          <p className="text-xs text-slate-500 truncate">
+                            {lang === 'ar' ? ap.countryAr : ap.countryEn}
+                          </p>
+                        </div>
+                        <div className="text-end shrink-0">
+                          <div className="text-xs text-slate-500">
+                            {lang === 'ar' ? 'تبدأ من' : 'From'}
+                          </div>
+                          <div
+                            className={`font-latin text-lg font-bold ${
+                              isCheapest ? 'text-accent-600' : 'text-ink'
+                            }`}
+                          >
+                            {formatMoney(deal.cheapestRoundTripSar, currency, lang)}
+                          </div>
+                        </div>
+                      </div>
+                      <p className="text-sm text-slate-600 line-clamp-2 leading-relaxed">
                         {lang === 'ar' ? ap.taglineAr : ap.taglineEn}
                       </p>
-                      <div className="flex flex-wrap items-center gap-2 text-[11px]">
-                        <span className="rounded-lg bg-blue-500/15 border border-blue-400/35 px-2 py-0.5 text-blue-200 font-semibold">
+                      <div className="flex flex-wrap items-center gap-2 text-xs">
+                        <span className="rounded-md bg-brand-50 border border-brand-100 px-2 py-0.5 text-brand-700 font-medium">
                           {deal.directAvailable
                             ? lang === 'ar'
                               ? 'رحلات مباشرة'
                               : 'Direct available'
                             : lang === 'ar'
-                            ? 'توقف واحد مريح'
-                            : '1 smooth stop'}
+                            ? 'توقف واحد'
+                            : '1 stop'}
                         </span>
-                        <span className="rounded-lg bg-slate-900/80 border border-slate-800 px-2 py-0.5 text-slate-300">
+                        <span className="rounded-md bg-slate-50 border border-slate-200 px-2 py-0.5 text-slate-600">
                           {lang === 'ar' ? `أفضل وقت: ${ap.bestMonthsAr}` : `Best: ${ap.bestMonthsEn}`}
                         </span>
                       </div>
@@ -246,18 +250,18 @@ export const ExploreDealsSection: React.FC<ExploreDealsSectionProps> = ({
                       <button
                         type="button"
                         onClick={() => onSelectForFlights(ap.code)}
-                        className="rounded-xl bg-gradient-to-r from-amber-300 to-amber-400 hover:brightness-110 py-2 px-3 text-xs font-black text-slate-950 flex items-center justify-center gap-1.5 transition-all"
+                        className="btn-primary rounded-lg py-2 px-3 text-xs min-w-0"
                       >
-                        <Plane className="h-3.5 w-3.5" />
-                        <span>{lang === 'ar' ? 'أرخص التذاكر' : 'Cheap Fares'}</span>
+                        <Plane className="h-3.5 w-3.5 shrink-0" />
+                        <span className="truncate">{lang === 'ar' ? 'عرض الرحلات' : 'View flights'}</span>
                       </button>
                       <button
                         type="button"
                         onClick={() => onSelectForPlan(ap.code, deal.cheapestRoundTripSar)}
-                        className="rounded-xl bg-slate-900 hover:bg-blue-500/20 border border-slate-700 hover:border-blue-400 py-2 px-3 text-xs font-bold text-blue-200 flex items-center justify-center gap-1.5 transition-all"
+                        className="btn-secondary rounded-lg py-2 px-3 text-xs min-w-0"
                       >
-                        <Compass className="h-3.5 w-3.5 text-blue-400" />
-                        <span>{lang === 'ar' ? 'خطة أ-ي' : 'Plan A-Z'}</span>
+                        <Compass className="h-3.5 w-3.5 text-brand-600 shrink-0" />
+                        <span className="truncate">{lang === 'ar' ? 'خطّط الرحلة' : 'Plan trip'}</span>
                       </button>
                     </div>
                   </div>
@@ -269,12 +273,12 @@ export const ExploreDealsSection: React.FC<ExploreDealsSectionProps> = ({
       </div>
 
       {filteredDeals.length === 0 && (
-        <div className="glass-card rounded-3xl p-10 text-center space-y-2">
-          <Sparkles className="h-8 w-8 text-amber-400 mx-auto" />
-          <p className="text-sm font-bold text-white">
+        <div className="glass-card rounded-xl p-8 text-center space-y-2">
+          <Sparkles className="h-7 w-7 text-brand-600 mx-auto" />
+          <p className="text-sm font-semibold text-ink">
             {lang === 'ar'
-              ? 'ارفع شريط الميزانية قليلاً لتظهر لك عشرات الوجهات العالمية!'
-              : 'Raise your budget slider slightly to unlock more global destinations!'}
+              ? 'لا توجد وجهات ضمن هذه الميزانية. جرّب رفع الحد الأقصى.'
+              : 'No destinations fit this budget. Try raising the maximum.'}
           </p>
         </div>
       )}

@@ -224,7 +224,7 @@ export const TripPlannerSection: React.FC<TripPlannerSectionProps> = ({
 
   const handleCopySummary = () => {
     const lines = [
-      `✈️ ${lang === 'ar' ? 'خطة رحلتي الكاملة عبر أُفق (OFOQ)' : 'My Complete A-to-Z Trip via OFOQ'}`,
+      `✈️ ${lang === 'ar' ? 'خطة رحلتي عبر أُفق (OFOQ)' : 'My trip plan via OFOQ'}`,
       `🌍 ${lang === 'ar' ? `${origin.cityAr} ← ${dest.cityAr}` : `${origin.cityEn} → ${dest.cityEn}`} (${plan.daysCount} ${lang === 'ar' ? 'أيام' : 'Days'} | ${plan.travelers} ${lang === 'ar' ? 'مسافرين' : 'Travelers'})`,
       `🏨 ${lang === 'ar' ? budget.hotel.nameAr : budget.hotel.nameEn}`,
       `💰 ${lang === 'ar' ? 'الميزانية التقديرية الإجمالية' : 'Total Estimated Budget'}: ${formatMoney(budget.grandTotal, currency, lang)}`,
@@ -242,10 +242,10 @@ export const TripPlannerSection: React.FC<TripPlannerSectionProps> = ({
   };
 
   const periodColor = (p: ItineraryActivity['period']) => {
-    if (p === 'morning') return 'bg-amber-400/15 text-amber-300 border-amber-400/35';
-    if (p === 'afternoon') return 'bg-blue-500/15 text-blue-300 border-blue-400/35';
-    if (p === 'dining') return 'bg-indigo-400/15 text-indigo-200 border-indigo-400/35';
-    return 'bg-violet-400/15 text-violet-300 border-violet-400/35';
+    if (p === 'morning') return 'bg-brand-50 text-brand-700 border-brand-200';
+    if (p === 'afternoon') return 'bg-slate-50 text-slate-600 border-slate-200';
+    if (p === 'dining') return 'bg-emerald-50 text-emerald-700 border-emerald-200';
+    return 'bg-slate-100 text-ink-soft border-slate-200';
   };
 
   const periodLabel = (p: ItineraryActivity['period']) => {
@@ -261,14 +261,14 @@ export const TripPlannerSection: React.FC<TripPlannerSectionProps> = ({
   return (
     <section id="trip-planner" className="space-y-6">
       {/* Section Header + Smart Trip Configurator */}
-      <div className="glass-panel rounded-3xl p-5 sm:p-6 border-blue-400/20 no-print">
+      <div className="glass-panel rounded-2xl p-5 sm:p-6 no-print">
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-5">
           <div>
-            <div className="inline-flex items-center gap-2 rounded-full bg-blue-500/15 border border-blue-400/35 px-3 py-1 text-xs font-bold text-blue-200 mb-2">
-              <Compass className="h-3.5 w-3.5 text-amber-400" />
-              {lang === 'ar' ? 'مخطط الرحلة الشامل (أ – ي)' : 'Full Trip Planner (A–Z)'}
+            <div className="inline-flex items-center gap-2 rounded-full bg-brand-50 border border-brand-100 px-3 py-1 text-xs font-semibold text-brand-700 mb-2">
+              <Compass className="h-3.5 w-3.5 text-brand-600" />
+              {lang === 'ar' ? 'مخطط الرحلة' : 'Trip planner'}
             </div>
-            <h2 className="text-2xl sm:text-3xl font-black text-white">
+            <h2 className="text-2xl sm:text-3xl font-bold text-ink">
               {lang === 'ar'
                 ? 'رتّب تفاصيل رحلتك بالكامل'
                 : 'Plan Your Entire Trip Step by Step'}
@@ -276,14 +276,14 @@ export const TripPlannerSection: React.FC<TripPlannerSectionProps> = ({
           </div>
 
           {plan.selectedAirlineAr && (
-            <div className="rounded-2xl bg-amber-400/15 border border-amber-400/40 px-4 py-2.5 text-xs">
-              <div className="text-amber-300 font-bold flex items-center gap-1.5">
+            <div className="rounded-xl bg-brand-50 border border-brand-100 px-4 py-2.5 text-xs min-w-0">
+              <div className="text-brand-700 font-semibold flex items-center gap-1.5">
                 <Plane className="h-3.5 w-3.5" />
                 {lang === 'ar' ? 'تذكرتك مرتبطة بالخطة' : 'Flight Linked to Itinerary'}
               </div>
-              <div className="text-slate-200 mt-0.5">
+              <div className="text-slate-600 mt-0.5">
                 {lang === 'ar' ? plan.selectedAirlineAr : plan.selectedAirlineEn} •{' '}
-                <span className="font-latin font-bold text-white">
+                <span className="font-latin font-bold text-ink">
                   {formatMoney(plan.flightCostPerPersonSar, currency, lang)}
                 </span>
               </div>
@@ -295,13 +295,13 @@ export const TripPlannerSection: React.FC<TripPlannerSectionProps> = ({
         <div className="grid grid-cols-1 md:grid-cols-12 gap-4 items-end">
           {/* Destination */}
           <div className="md:col-span-3">
-            <label className="block text-xs font-bold text-slate-300 mb-1.5">
+            <label className="block text-xs font-semibold text-slate-600 mb-1.5">
               {lang === 'ar' ? 'الوجهة' : 'Destination'}
             </label>
             <select
               value={destCode}
               onChange={(e) => setDestCode(e.target.value)}
-              className="w-full rounded-xl bg-slate-900/90 border border-slate-700 px-3.5 py-2.5 text-sm font-bold text-white focus:border-amber-400 focus:outline-none"
+              className="w-full rounded-lg bg-white border border-slate-300 px-3.5 py-2.5 text-sm font-medium text-ink focus:border-brand-500 focus:ring-2 focus:ring-brand-100 focus:outline-none"
             >
               {AIRPORTS.map((a) => (
                 <option key={a.code} value={a.code}>
@@ -315,13 +315,13 @@ export const TripPlannerSection: React.FC<TripPlannerSectionProps> = ({
 
           {/* Days Slider */}
           <div className="md:col-span-3">
-            <div className="flex items-center justify-between text-xs font-bold text-slate-300 mb-1.5">
+            <div className="flex items-center justify-between text-xs font-semibold text-slate-600 mb-1.5">
               <span>{lang === 'ar' ? 'مدة الرحلة' : 'Duration'}</span>
-              <span className="text-amber-300 font-latin">
+              <span className="text-brand-700 font-latin">
                 {daysCount} {lang === 'ar' ? 'أيام' : 'Days'}
               </span>
             </div>
-            <div className="rounded-xl bg-slate-900/80 border border-slate-800 px-3.5 py-3">
+            <div className="rounded-lg bg-white border border-slate-300 px-3.5 py-3">
               <input
                 type="range"
                 min={3}
@@ -335,7 +335,7 @@ export const TripPlannerSection: React.FC<TripPlannerSectionProps> = ({
 
           {/* Budget Tier */}
           <div className="md:col-span-3">
-            <label className="block text-xs font-bold text-slate-300 mb-1.5">
+            <label className="block text-xs font-semibold text-slate-600 mb-1.5">
               {lang === 'ar' ? 'مستوى الميزانية' : 'Budget Style'}
             </label>
             <div className="grid grid-cols-3 gap-1.5">
@@ -350,10 +350,10 @@ export const TripPlannerSection: React.FC<TripPlannerSectionProps> = ({
                   key={t.id}
                   type="button"
                   onClick={() => setBudgetTier(t.id)}
-                  className={`rounded-xl py-2.5 text-xs font-bold border transition-all ${
+                  className={`rounded-lg py-2.5 text-xs font-semibold border transition-colors ${
                     budgetTier === t.id
-                      ? 'bg-amber-400/20 border-amber-400 text-amber-200'
-                      : 'bg-slate-900/75 border-slate-800 text-slate-300 hover:border-slate-600'
+                      ? 'bg-brand-50 border-brand-600 text-brand-700'
+                      : 'bg-white border-slate-300 text-slate-600 hover:border-slate-400'
                   }`}
                 >
                   {lang === 'ar' ? t.ar : t.en}
@@ -365,22 +365,22 @@ export const TripPlannerSection: React.FC<TripPlannerSectionProps> = ({
           {/* Travelers + Generate Button */}
           <div className="md:col-span-3 flex gap-2">
             <div className="w-24 shrink-0">
-              <label className="block text-xs font-bold text-slate-300 mb-1.5">
+              <label className="block text-xs font-semibold text-slate-600 mb-1.5">
                 {lang === 'ar' ? 'الأشخاص' : 'Guests'}
               </label>
-              <div className="flex items-center justify-between rounded-xl bg-slate-900/90 border border-slate-700 px-2 py-2">
+              <div className="flex items-center justify-between rounded-lg bg-white border border-slate-300 px-2 py-2">
                 <button
                   type="button"
                   onClick={() => setTravelers((t) => Math.max(1, t - 1))}
-                  className="h-6 w-6 rounded-lg bg-slate-800 text-white hover:bg-amber-400 hover:text-slate-950 font-bold text-xs"
+                  className="h-6 w-6 rounded-md bg-slate-100 text-ink hover:bg-brand-50 hover:text-brand-700 font-semibold text-xs transition-colors"
                 >
                   -
                 </button>
-                <span className="font-latin font-bold text-sm">{travelers}</span>
+                <span className="font-latin font-semibold text-sm text-ink">{travelers}</span>
                 <button
                   type="button"
                   onClick={() => setTravelers((t) => Math.min(10, t + 1))}
-                  className="h-6 w-6 rounded-lg bg-slate-800 text-white hover:bg-amber-400 hover:text-slate-950 font-bold text-xs"
+                  className="h-6 w-6 rounded-md bg-slate-100 text-ink hover:bg-brand-50 hover:text-brand-700 font-semibold text-xs transition-colors"
                 >
                   +
                 </button>
@@ -391,7 +391,7 @@ export const TripPlannerSection: React.FC<TripPlannerSectionProps> = ({
               type="button"
               onClick={handleRebuildPlan}
               disabled={isGenerating}
-              className="flex-1 self-end h-[44px] rounded-xl bg-gradient-to-r from-amber-300 via-amber-400 to-yellow-400 text-slate-950 font-black text-xs sm:text-sm shadow-[0_10px_28px_-6px_rgba(245,158,11,0.55)] hover:brightness-110 transition-all flex items-center justify-center gap-1.5 px-3"
+              className="btn-primary flex-1 min-w-0 self-end h-[44px] rounded-lg text-xs sm:text-sm shadow-sm disabled:opacity-70 px-3"
             >
               <Sparkles className={`h-4 w-4 ${isGenerating ? 'animate-spin' : ''}`} />
               <span>{lang === 'ar' ? 'ابنِ الخطة' : 'Build Plan'}</span>
@@ -400,9 +400,9 @@ export const TripPlannerSection: React.FC<TripPlannerSectionProps> = ({
         </div>
 
         {/* Travel Style Chips + Halal Toggle */}
-        <div className="mt-4 pt-4 border-t border-slate-800/80 flex flex-wrap items-center justify-between gap-3">
+        <div className="mt-4 pt-4 border-t border-slate-200 flex flex-wrap items-center justify-between gap-3">
           <div className="flex flex-wrap items-center gap-2">
-            <span className="text-xs font-bold text-slate-400">
+            <span className="text-xs font-semibold text-slate-500">
               {lang === 'ar' ? 'أسلوب رحلتك:' : 'Vibe:'}
             </span>
             {STYLE_OPTIONS.map((opt) => {
@@ -412,10 +412,10 @@ export const TripPlannerSection: React.FC<TripPlannerSectionProps> = ({
                   key={opt.id}
                   type="button"
                   onClick={() => toggleStyle(opt.id)}
-                  className={`rounded-full px-3.5 py-1.5 text-xs font-bold border transition-all ${
+                  className={`rounded-full px-3.5 py-1.5 text-xs font-semibold border transition-colors ${
                     selected
-                      ? 'bg-blue-500/20 border-blue-400 text-blue-100 shadow-sm'
-                      : 'bg-slate-900/60 border-slate-800 text-slate-300 hover:border-slate-600'
+                      ? 'bg-brand-50 border-brand-600 text-brand-700'
+                      : 'bg-white border-slate-300 text-slate-600 hover:border-slate-400'
                   }`}
                 >
                   <span>{lang === 'ar' ? opt.ar : opt.en}</span>
@@ -424,14 +424,14 @@ export const TripPlannerSection: React.FC<TripPlannerSectionProps> = ({
             })}
           </div>
 
-          <label className="inline-flex items-center gap-2 rounded-full bg-amber-400/10 border border-amber-400/35 px-3.5 py-1.5 text-xs font-bold text-amber-200 cursor-pointer">
+          <label className="inline-flex items-center gap-2 rounded-full bg-white border border-slate-300 px-3.5 py-1.5 text-xs font-semibold text-slate-600 cursor-pointer hover:border-slate-400">
             <input
               type="checkbox"
               checked={halalOnly}
               onChange={(e) => setHalalOnly(e.target.checked)}
-              className="accent-amber-400 h-3.5 w-3.5"
+              className="accent-brand-600 h-3.5 w-3.5"
             />
-            <span>{lang === 'ar' ? 'أولوية المطاعم الحلال 100%' : '100% Halal Dining Priority'}</span>
+            <span>{lang === 'ar' ? 'تفضيل المطاعم الحلال' : 'Prefer halal dining'}</span>
           </label>
         </div>
       </div>
@@ -441,20 +441,21 @@ export const TripPlannerSection: React.FC<TripPlannerSectionProps> = ({
         {isGenerating ? (
           <motion.div
             key="generating"
-            initial={{ opacity: 0, scale: 0.98 }}
-            animate={{ opacity: 1, scale: 1 }}
-            exit={{ opacity: 0, scale: 0.98 }}
-            className="glass-panel rounded-3xl p-10 text-center space-y-4 border-amber-400/30"
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            transition={{ duration: 0.2 }}
+            className="glass-panel rounded-2xl p-10 text-center space-y-4"
           >
-            <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-2xl bg-amber-400/20 border border-amber-400/50 text-amber-300">
-              <Compass className="h-8 w-8 animate-spin" />
+            <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-xl bg-brand-50 border border-brand-100 text-brand-600">
+              <Compass className="h-7 w-7 animate-spin" />
             </div>
-            <h3 className="text-xl font-black text-white">
+            <h3 className="text-xl font-bold text-ink">
               {lang === 'ar'
                 ? 'جاري تجهيز خطة رحلتك...'
                 : 'Building your itinerary...'}
             </h3>
-            <p className="text-xs text-slate-400 max-w-md mx-auto">
+            <p className="text-sm text-slate-500 max-w-md mx-auto">
               {lang === 'ar'
                 ? 'نرتب المعالم اليومية حسب أسلوب سفرك، ونطابق الفنادق والميزانية ودليل الوصول والشنطة.'
                 : 'Matching daily landmarks to your travel style, hotels, budget breakdown, and packing checklist.'}
@@ -463,61 +464,59 @@ export const TripPlannerSection: React.FC<TripPlannerSectionProps> = ({
         ) : (
           <motion.div
             key={plan.id}
-            initial={{ opacity: 0, y: 16 }}
+            initial={{ opacity: 0, y: 8 }}
             animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.25 }}
             className="space-y-5"
           >
             {/* Destination Master Hero Banner */}
-            <div className="relative overflow-hidden rounded-3xl border border-slate-700/60 min-h-[220px] flex flex-col justify-end p-5 sm:p-7">
+            <div className="relative overflow-hidden rounded-2xl border border-slate-200 bg-ink min-h-[220px] flex flex-col justify-end p-5 sm:p-7 shadow-[var(--shadow-card)]">
               {!heroImgFailed && (
                 <img
                   src={dest.imageUrl}
                   alt={dest.cityEn}
                   onError={() => setHeroImgFailed(true)}
-                  className="absolute inset-0 w-full h-full object-cover opacity-40"
+                  className="absolute inset-0 w-full h-full object-cover opacity-60"
                 />
               )}
-              <div
-                className={`absolute inset-0 bg-gradient-to-t from-[#050814] via-[#060c20]/80 to-transparent`}
-              />
-              <div className={`absolute inset-0 bg-gradient-to-br ${dest.heroGradient} opacity-75`} />
+              <div className="absolute inset-0 bg-gradient-to-t from-ink/90 via-ink/55 to-ink/10" />
 
               <div className="relative z-10 flex flex-col lg:flex-row lg:items-end justify-between gap-5">
-                <div className="space-y-2 max-w-2xl">
+                <div className="space-y-2 max-w-2xl min-w-0">
                   <div className="flex flex-wrap items-center gap-2 text-xs">
-                    <span className="rounded-full bg-amber-400/20 border border-amber-400/45 px-3 py-1 font-bold text-amber-200">
+                    <span className="rounded-full bg-white/15 border border-white/25 px-3 py-1 font-semibold text-white">
                       {lang === 'ar'
                         ? `${plan.daysCount} أيام • ${plan.travelers} ${plan.travelers > 1 ? 'مسافرين' : 'مسافر'}`
                         : `${plan.daysCount} Days • ${plan.travelers} Travelers`}
                     </span>
-                    <span className="rounded-full bg-slate-950/70 border border-slate-600/60 px-3 py-1 font-semibold text-slate-200 flex items-center gap-1.5">
-                      <ThermometerSun className="h-3.5 w-3.5 text-amber-400" />
+                    <span className="rounded-full bg-white/15 border border-white/25 px-3 py-1 font-medium text-white flex items-center gap-1.5">
+                      <ThermometerSun className="h-3.5 w-3.5 text-white" />
                       <span className="font-latin">{dest.avgTempC}°C</span> •{' '}
                       {lang === 'ar' ? dest.bestMonthsAr : dest.bestMonthsEn}
                     </span>
                   </div>
-                  <h3 className="text-3xl sm:text-4xl font-black text-white">
+                  <h3 className="text-2xl sm:text-4xl font-bold text-white">
                     {lang === 'ar'
-                      ? `رحلة ${dest.cityAr} الكاملة من أ إلى ي`
-                      : `Complete ${dest.cityEn} A-to-Z Blueprint`}
+                      ? `خطة رحلتك إلى ${dest.cityAr}`
+                      : `Your ${dest.cityEn} trip plan`}
                   </h3>
-                  <p className="text-sm text-slate-200/90">
+                  <p className="text-sm text-white/85">
                     {lang === 'ar' ? dest.taglineAr : dest.taglineEn}
                   </p>
                 </div>
 
                 {/* Live Budget Pill + Export Actions */}
                 <div className="flex flex-col sm:items-end gap-3">
-                  <div className="rounded-2xl bg-slate-950/80 backdrop-blur-md border border-amber-400/40 px-4 py-3 text-start sm:text-end">
-                    <div className="text-[11px] text-slate-400">
+                  <div className="rounded-xl bg-white border border-slate-200 px-4 py-3 text-start sm:text-end shadow-[var(--shadow-raised)]">
+                    <div className="text-xs text-slate-500">
                       {lang === 'ar'
                         ? 'التكلفة الإجمالية التقديرية (طيران + فندق + مصاريف)'
                         : 'Total Estimated Cost (Flights + Hotel + Daily)'}
                     </div>
-                    <div className="font-latin text-2xl sm:text-3xl font-black text-gradient-aurora">
+                    <div className="font-latin text-2xl sm:text-3xl font-bold text-ink">
                       {formatMoney(budget.grandTotal, currency, lang)}
                     </div>
-                    <div className="text-[11px] text-amber-300 font-latin">
+                    <div className="text-xs text-slate-500 font-latin">
                       {formatMoney(budget.perPerson, currency, lang)}{' '}
                       {lang === 'ar' ? '/ للشخص' : '/ per person'}
                     </div>
@@ -527,10 +526,10 @@ export const TripPlannerSection: React.FC<TripPlannerSectionProps> = ({
                     <button
                       type="button"
                       onClick={() => onSavePlan(plan)}
-                      className={`inline-flex items-center gap-1.5 rounded-xl px-3.5 py-2 text-xs font-bold border transition-all ${
+                      className={`inline-flex items-center gap-1.5 rounded-lg px-3.5 py-2 text-xs font-semibold border transition-colors ${
                         isPlanSaved
-                          ? 'bg-amber-400/25 border-amber-400 text-amber-200'
-                          : 'bg-slate-900/85 border-slate-700 hover:border-amber-400 text-white'
+                          ? 'bg-brand-50 border-brand-600 text-brand-700'
+                          : 'bg-white border-slate-300 hover:border-brand-500 text-ink'
                       }`}
                     >
                       {isPlanSaved ? (
@@ -552,12 +551,12 @@ export const TripPlannerSection: React.FC<TripPlannerSectionProps> = ({
                     <button
                       type="button"
                       onClick={handleCopySummary}
-                      className="inline-flex items-center gap-1.5 rounded-xl bg-slate-900/85 border border-slate-700 hover:border-blue-400 px-3.5 py-2 text-xs font-bold text-slate-100 transition-all"
+                      className="btn-secondary rounded-lg px-3.5 py-2 text-xs gap-1.5"
                     >
                       {copiedToast ? (
-                        <Check className="h-3.5 w-3.5 text-amber-400" />
+                        <Check className="h-3.5 w-3.5 text-emerald-600" />
                       ) : (
-                        <Copy className="h-3.5 w-3.5 text-blue-400" />
+                        <Copy className="h-3.5 w-3.5 text-brand-600" />
                       )}
                       <span>
                         {copiedToast
@@ -573,9 +572,9 @@ export const TripPlannerSection: React.FC<TripPlannerSectionProps> = ({
                     <button
                       type="button"
                       onClick={() => window.print()}
-                      className="inline-flex items-center gap-1.5 rounded-xl bg-slate-900/85 border border-slate-700 hover:border-amber-400 px-3.5 py-2 text-xs font-bold text-slate-100 transition-all"
+                      className="btn-secondary rounded-lg px-3.5 py-2 text-xs gap-1.5"
                     >
-                      <Printer className="h-3.5 w-3.5 text-amber-400" />
+                      <Printer className="h-3.5 w-3.5 text-brand-600" />
                       <span>{lang === 'ar' ? 'طباعة / PDF' : 'Print / PDF'}</span>
                     </button>
                   </div>
@@ -587,10 +586,10 @@ export const TripPlannerSection: React.FC<TripPlannerSectionProps> = ({
             <div className="flex items-center gap-2 overflow-x-auto pb-1 no-print">
               {(
                 [
-                  { id: 'itinerary', icon: CalendarDays, ar: 'الجدول اليومي بالساعة', en: 'Day-by-Day Plan' },
-                  { id: 'budget', icon: Wallet, ar: 'الفنادق والميزانية الحية', en: 'Hotels & Budget' },
-                  { id: 'transport', icon: TrainFront, ar: 'المطار والمواصلات', en: 'Airport & Transit' },
-                  { id: 'essentials', icon: FileCheck2, ar: 'التأشيرة ودليل ما قبل السفر', en: 'Visa & Essentials' },
+                  { id: 'itinerary', icon: CalendarDays, ar: 'الجدول اليومي', en: 'Day-by-day plan' },
+                  { id: 'budget', icon: Wallet, ar: 'الفنادق والميزانية', en: 'Hotels & budget' },
+                  { id: 'transport', icon: TrainFront, ar: 'المطار والمواصلات', en: 'Airport & transit' },
+                  { id: 'essentials', icon: FileCheck2, ar: 'التأشيرة والمعلومات الأساسية', en: 'Visa & essentials' },
                   {
                     id: 'packing',
                     icon: Backpack,
@@ -606,13 +605,13 @@ export const TripPlannerSection: React.FC<TripPlannerSectionProps> = ({
                     key={tab.id}
                     type="button"
                     onClick={() => setActiveTab(tab.id)}
-                    className={`shrink-0 inline-flex items-center gap-2 rounded-2xl px-4 py-2.5 text-xs sm:text-sm font-bold border transition-all ${
+                    className={`shrink-0 inline-flex items-center gap-2 rounded-xl px-4 py-2.5 text-xs sm:text-sm font-semibold border transition-colors ${
                       active
-                        ? 'bg-gradient-to-r from-amber-400/22 to-blue-600/20 border-amber-400/75 text-white shadow-[0_8px_24px_-8px_rgba(245,158,11,0.45)]'
-                        : 'glass-card text-slate-300 hover:text-white hover:border-slate-600'
+                        ? 'bg-brand-50 border-brand-600 text-brand-700'
+                        : 'bg-white border-slate-200 text-slate-600 hover:text-ink hover:border-slate-300'
                     }`}
                   >
-                    <Icon className={`h-4 w-4 ${active ? 'text-amber-300' : 'text-slate-400'}`} />
+                    <Icon className={`h-4 w-4 ${active ? 'text-brand-600' : 'text-slate-400'}`} />
                     <span>{lang === 'ar' ? tab.ar : tab.en}</span>
                   </button>
                 );
@@ -631,18 +630,18 @@ export const TripPlannerSection: React.FC<TripPlannerSectionProps> = ({
                         key={d.dayNumber}
                         type="button"
                         onClick={() => setActiveDay(d.dayNumber)}
-                        className={`shrink-0 rounded-2xl px-4 py-2.5 text-start border transition-all ${
+                        className={`shrink-0 rounded-xl px-4 py-2.5 text-start border transition-colors ${
                           isAct
-                            ? 'bg-amber-400 text-slate-950 border-amber-300 font-black shadow-lg shadow-amber-500/25'
-                            : 'glass-card text-slate-300 hover:border-amber-400/50 hover:text-white'
+                            ? 'bg-brand-600 text-white border-brand-600 shadow-sm'
+                            : 'bg-white border-slate-200 text-slate-600 hover:border-brand-300 hover:text-ink'
                         }`}
                       >
-                        <div className="text-xs font-extrabold">
+                        <div className="text-xs font-semibold">
                           {lang === 'ar' ? `اليوم ${d.dayNumber}` : `Day ${d.dayNumber}`}
                         </div>
                         <div
-                          className={`text-[10px] font-latin ${
-                            isAct ? 'text-slate-900/80' : 'text-slate-400'
+                          className={`text-xs font-latin ${
+                            isAct ? 'text-white/80' : 'text-slate-500'
                           }`}
                         >
                           {d.dateLabel}
@@ -653,15 +652,15 @@ export const TripPlannerSection: React.FC<TripPlannerSectionProps> = ({
                 </div>
 
                 {/* Day Theme Banner + Add Activity Trigger */}
-                <div className="glass-card rounded-3xl p-5 space-y-5">
-                  <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-800 pb-4">
-                    <div>
-                      <span className="text-xs font-bold text-amber-400">
+                <div className="glass-card rounded-2xl p-5 space-y-5">
+                  <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-200 pb-4">
+                    <div className="min-w-0">
+                      <span className="text-xs font-semibold text-brand-700">
                         {lang === 'ar'
                           ? `اليوم ${currentDayObj.dayNumber} من ${plan.daysCount} • ${currentDayObj.dateLabel}`
                           : `Day ${currentDayObj.dayNumber} of ${plan.daysCount} • ${currentDayObj.dateLabel}`}
                       </span>
-                      <h4 className="text-lg sm:text-xl font-black text-white mt-0.5">
+                      <h4 className="text-lg sm:text-xl font-bold text-ink mt-0.5">
                         {lang === 'ar' ? currentDayObj.themeAr : currentDayObj.themeEn}
                       </h4>
                     </div>
@@ -669,10 +668,10 @@ export const TripPlannerSection: React.FC<TripPlannerSectionProps> = ({
                     <button
                       type="button"
                       onClick={() => setShowAddActivity((v) => !v)}
-                      className="no-print inline-flex items-center gap-1.5 rounded-xl bg-blue-500/15 border border-blue-400/45 px-3.5 py-2 text-xs font-bold text-blue-200 hover:bg-blue-500/25 transition-all"
+                      className="no-print btn-secondary rounded-lg px-3.5 py-2 text-xs gap-1.5 text-brand-700"
                     >
                       <Plus className="h-4 w-4" />
-                      <span>{lang === 'ar' ? 'أضف نشاطاً مخصصاً' : 'Add Custom Activity'}</span>
+                      <span>{lang === 'ar' ? 'أضف نشاطاً' : 'Add activity'}</span>
                     </button>
                   </div>
 
@@ -684,10 +683,10 @@ export const TripPlannerSection: React.FC<TripPlannerSectionProps> = ({
                         animate={{ opacity: 1, height: 'auto' }}
                         exit={{ opacity: 0, height: 0 }}
                         onSubmit={addCustomActivity}
-                        className="overflow-hidden rounded-2xl bg-slate-900/90 border border-blue-400/35 p-4 grid grid-cols-1 sm:grid-cols-12 gap-3 items-end"
+                        className="overflow-hidden rounded-xl bg-slate-50 border border-slate-200 p-4 grid grid-cols-1 sm:grid-cols-12 gap-3 items-end"
                       >
                         <div className="sm:col-span-6">
-                          <label className="text-[11px] text-slate-400 block mb-1">
+                          <label className="text-xs font-medium text-slate-600 block mb-1">
                             {lang === 'ar' ? 'اسم النشاط أو المكان' : 'Activity or Place Name'}
                           </label>
                           <input
@@ -700,22 +699,22 @@ export const TripPlannerSection: React.FC<TripPlannerSectionProps> = ({
                                 ? 'مثال: قهوة مختصة على الإطلالة أو زيارة سوق محلي...'
                                 : 'e.g., Rooftop coffee break or local boutique visit...'
                             }
-                            className="w-full rounded-xl bg-slate-950 border border-slate-700 px-3 py-2 text-xs text-white focus:border-blue-400 focus:outline-none"
+                            className="w-full rounded-lg bg-white border border-slate-300 px-3 py-2 text-sm text-ink placeholder:text-slate-400 focus:border-brand-500 focus:ring-2 focus:ring-brand-100 focus:outline-none"
                           />
                         </div>
                         <div className="sm:col-span-2">
-                          <label className="text-[11px] text-slate-400 block mb-1">
+                          <label className="text-xs font-medium text-slate-600 block mb-1">
                             {lang === 'ar' ? 'الوقت' : 'Time'}
                           </label>
                           <input
                             type="time"
                             value={newActTime}
                             onChange={(e) => setNewActTime(e.target.value)}
-                            className="w-full rounded-xl bg-slate-950 border border-slate-700 px-3 py-2 text-xs text-white font-latin"
+                            className="w-full rounded-lg bg-white border border-slate-300 px-3 py-2 text-sm text-ink font-latin focus:border-brand-500 focus:ring-2 focus:ring-brand-100 focus:outline-none"
                           />
                         </div>
                         <div className="sm:col-span-2">
-                          <label className="text-[11px] text-slate-400 block mb-1">
+                          <label className="text-xs font-medium text-slate-600 block mb-1">
                             {lang === 'ar'
                               ? `التكلفة (${CURRENCY_RATES[currency].symbolAr})`
                               : `Est. Cost (${currency})`}
@@ -725,13 +724,13 @@ export const TripPlannerSection: React.FC<TripPlannerSectionProps> = ({
                             min={0}
                             value={newActCost}
                             onChange={(e) => setNewActCost(Number(e.target.value))}
-                            className="w-full rounded-xl bg-slate-950 border border-slate-700 px-3 py-2 text-xs text-white font-latin"
+                            className="w-full rounded-lg bg-white border border-slate-300 px-3 py-2 text-sm text-ink font-latin focus:border-brand-500 focus:ring-2 focus:ring-brand-100 focus:outline-none"
                           />
                         </div>
                         <div className="sm:col-span-2">
                           <button
                             type="submit"
-                            className="w-full rounded-xl bg-amber-400 hover:bg-amber-300 py-2 text-xs font-black text-slate-950"
+                            className="btn-primary w-full rounded-lg py-2 text-sm"
                           >
                             {lang === 'ar' ? 'إضافة' : 'Add'}
                           </button>
@@ -740,65 +739,65 @@ export const TripPlannerSection: React.FC<TripPlannerSectionProps> = ({
                     )}
                   </AnimatePresence>
 
-                  {/* Vertical Glowing Timeline */}
-                  <div className="relative space-y-4 ps-4 sm:ps-6 before:absolute before:top-2 before:bottom-2 before:start-1.5 before:w-0.5 before:bg-gradient-to-b before:from-amber-400 before:via-blue-500 before:to-indigo-500/30">
+                  {/* Vertical Timeline */}
+                  <div className="relative space-y-4 ps-4 sm:ps-6 before:absolute before:top-2 before:bottom-2 before:start-1.5 before:w-0.5 before:bg-slate-200">
                     {currentDayObj.activities.map((act, idx) => (
                       <motion.div
                         key={act.id}
-                        initial={{ opacity: 0, x: lang === 'ar' ? 12 : -12 }}
-                        animate={{ opacity: 1, x: 0 }}
-                        transition={{ delay: idx * 0.06 }}
-                        className={`relative rounded-2xl p-4 border transition-all ${
+                        initial={{ opacity: 0, y: 4 }}
+                        animate={{ opacity: 1, y: 0 }}
+                        transition={{ delay: Math.min(idx * 0.03, 0.2), duration: 0.2 }}
+                        className={`relative rounded-xl p-4 border transition-colors ${
                           act.completed
-                            ? 'bg-amber-400/8 border-amber-400/35 opacity-75'
-                            : 'bg-slate-900/75 border-slate-800 hover:border-slate-600'
+                            ? 'bg-slate-50 border-slate-200 opacity-80'
+                            : 'bg-white border-slate-200 hover:border-slate-300 shadow-[var(--shadow-card)]'
                         }`}
                       >
                         {/* Timeline node dot */}
                         <span
-                          className={`absolute top-5 -start-[23px] sm:-start-[31px] h-3.5 w-3.5 rounded-full border-2 border-[#050814] ${
-                            act.completed ? 'bg-amber-400' : 'bg-blue-400'
+                          className={`absolute top-5 -start-[23px] sm:-start-[31px] h-3.5 w-3.5 rounded-full border-2 border-white ring-1 ring-slate-200 ${
+                            act.completed ? 'bg-emerald-500' : 'bg-brand-600'
                           }`}
                         />
 
                         <div className="flex flex-wrap items-start justify-between gap-3">
                           <div className="space-y-1.5 flex-1 min-w-0">
                             <div className="flex flex-wrap items-center gap-2">
-                              <span className="font-latin text-xs font-black text-white bg-slate-800 px-2.5 py-0.5 rounded-lg">
+                              <span className="font-latin text-xs font-semibold text-ink bg-slate-100 px-2.5 py-0.5 rounded-md">
                                 {act.time}
                               </span>
                               <span
-                                className={`rounded-full px-2.5 py-0.5 text-[10px] font-bold border ${periodColor(
+                                className={`rounded-full px-2.5 py-0.5 text-xs font-medium border ${periodColor(
                                   act.period
                                 )}`}
                               >
                                 {periodLabel(act.period)}
                               </span>
                               {act.halalFriendly && (
-                                <span className="inline-flex items-center gap-1 rounded-full bg-amber-400/15 border border-amber-400/40 px-2 py-0.5 text-[10px] font-bold text-amber-200">
-                                  <Utensils className="h-2.5 w-2.5" />
-                                  {lang === 'ar' ? 'حلال موثوق' : 'Halal Friendly'}
+                                <span className="inline-flex items-center gap-1 rounded-full bg-emerald-50 border border-emerald-200 px-2 py-0.5 text-xs font-medium text-emerald-700">
+                                  <Utensils className="h-3 w-3" />
+                                  {lang === 'ar' ? 'حلال' : 'Halal'}
                                 </span>
                               )}
                             </div>
 
                             <h5
-                              className={`text-sm sm:text-base font-extrabold ${
-                                act.completed ? 'line-through text-slate-400' : 'text-white'
+                              className={`text-sm sm:text-base font-semibold ${
+                                act.completed ? 'line-through text-slate-400' : 'text-ink'
                               }`}
                             >
                               {lang === 'ar' ? act.titleAr : act.titleEn}
                             </h5>
-                            <p className="text-xs text-slate-300 leading-relaxed">
+                            <p className="text-sm text-slate-600 leading-relaxed">
                               {lang === 'ar' ? act.descAr : act.descEn}
                             </p>
 
-                            <div className="flex flex-wrap items-center gap-3 pt-1 text-[11px] text-slate-400">
-                              <span className="flex items-center gap-1">
-                                <MapPin className="h-3.5 w-3.5 text-blue-400" />
+                            <div className="flex flex-wrap items-center gap-3 pt-1 text-xs text-slate-500">
+                              <span className="flex items-center gap-1 min-w-0">
+                                <MapPin className="h-3.5 w-3.5 text-brand-600 shrink-0" />
                                 {lang === 'ar' ? act.locationAr : act.locationEn}
                               </span>
-                              <span className="font-latin font-bold text-amber-300">
+                              <span className="font-latin font-semibold text-ink">
                                 {act.costSar === 0
                                   ? lang === 'ar'
                                     ? 'مجاني / مشمول'
@@ -808,8 +807,8 @@ export const TripPlannerSection: React.FC<TripPlannerSectionProps> = ({
                             </div>
 
                             {/* Local Pro Tip */}
-                            <div className="mt-2 rounded-xl bg-amber-400/8 border border-amber-400/20 px-3 py-2 text-[11px] text-amber-200/95 flex items-start gap-2">
-                              <Lightbulb className="h-3.5 w-3.5 text-amber-400 shrink-0 mt-0.5" />
+                            <div className="mt-2 rounded-lg bg-brand-50 border border-brand-100 px-3 py-2 text-xs text-ink-soft flex items-start gap-2">
+                              <Lightbulb className="h-3.5 w-3.5 text-brand-600 shrink-0 mt-0.5" />
                               <span>{lang === 'ar' ? act.tipAr : act.tipEn}</span>
                             </div>
                           </div>
@@ -819,10 +818,10 @@ export const TripPlannerSection: React.FC<TripPlannerSectionProps> = ({
                               type="button"
                               onClick={() => toggleActivityDone(currentDayObj.dayNumber, act.id)}
                               title={lang === 'ar' ? 'تم التنفيذ' : 'Mark Done'}
-                              className={`h-8 w-8 rounded-xl border flex items-center justify-center transition-colors ${
+                              className={`h-8 w-8 rounded-lg border flex items-center justify-center transition-colors ${
                                 act.completed
-                                  ? 'bg-amber-400 text-slate-950 border-amber-300'
-                                  : 'bg-slate-900 border-slate-700 text-slate-400 hover:border-amber-400 hover:text-amber-300'
+                                  ? 'bg-emerald-600 text-white border-emerald-600'
+                                  : 'bg-white border-slate-300 text-slate-400 hover:border-brand-500 hover:text-brand-600'
                               }`}
                             >
                               <Check className="h-4 w-4" />
@@ -831,7 +830,7 @@ export const TripPlannerSection: React.FC<TripPlannerSectionProps> = ({
                               type="button"
                               onClick={() => deleteActivity(currentDayObj.dayNumber, act.id)}
                               title={lang === 'ar' ? 'حذف' : 'Remove'}
-                              className="h-8 w-8 rounded-xl bg-slate-900 border border-slate-700 text-slate-400 hover:border-rose-400 hover:text-rose-400 flex items-center justify-center transition-colors"
+                              className="h-8 w-8 rounded-lg bg-white border border-slate-300 text-slate-400 hover:border-rose-300 hover:text-rose-600 flex items-center justify-center transition-colors"
                             >
                               <Trash2 className="h-3.5 w-3.5" />
                             </button>
@@ -844,29 +843,29 @@ export const TripPlannerSection: React.FC<TripPlannerSectionProps> = ({
               </div>
             )}
 
-            {/* TAB 2: Live Interactive Budget & 3D Hotel Selection */}
+            {/* TAB 2: Budget & Hotel Selection */}
             {activeTab === 'budget' && (
               <div className="space-y-5">
                 {/* Visual Budget Breakdown Bar */}
-                <div className="glass-card rounded-3xl p-5 sm:p-6 space-y-5">
+                <div className="glass-card rounded-2xl p-5 sm:p-6 space-y-5">
                   <div className="flex flex-wrap items-center justify-between gap-3">
-                    <div>
-                      <h4 className="text-lg font-black text-white">
+                    <div className="min-w-0">
+                      <h4 className="text-lg font-bold text-ink">
                         {lang === 'ar'
-                          ? 'توزيع الميزانية التفاعلي الكامل'
-                          : 'Live Interactive Trip Budget Breakdown'}
+                          ? 'توزيع الميزانية'
+                          : 'Budget breakdown'}
                       </h4>
-                      <p className="text-xs text-slate-400">
+                      <p className="text-sm text-slate-500">
                         {lang === 'ar'
                           ? `محسوبة لـ ${plan.travelers} ${plan.travelers > 1 ? 'مسافرين' : 'مسافر'} • ${budget.nights} ليالٍ (${budget.rooms} ${budget.rooms > 1 ? 'غرف' : 'غرفة'})`
                           : `Calculated for ${plan.travelers} travelers • ${budget.nights} nights (${budget.rooms} room${budget.rooms > 1 ? 's' : ''})`}
                       </p>
                     </div>
                     <div className="text-end">
-                      <div className="font-latin text-2xl font-black text-gradient-aurora">
+                      <div className="font-latin text-2xl font-bold text-ink">
                         {formatMoney(budget.grandTotal, currency, lang)}
                       </div>
-                      <div className="text-xs text-slate-400 font-latin">
+                      <div className="text-xs text-slate-500 font-latin">
                         {formatMoney(budget.perPerson, currency, lang)}{' '}
                         {lang === 'ar' ? '/ للفرد' : '/ person'}
                       </div>
@@ -874,13 +873,13 @@ export const TripPlannerSection: React.FC<TripPlannerSectionProps> = ({
                   </div>
 
                   {/* Segmented Bar */}
-                  <div className="h-4 w-full rounded-full overflow-hidden flex bg-slate-900">
+                  <div className="h-3 w-full rounded-full overflow-hidden flex gap-0.5 bg-slate-100">
                     {[
-                      { val: budget.flightsTotal, cls: 'bg-amber-400' },
-                      { val: budget.hotelsTotal, cls: 'bg-blue-500' },
-                      { val: budget.foodTotal, cls: 'bg-indigo-400' },
-                      { val: budget.activitiesTotal, cls: 'bg-violet-400' },
-                      { val: budget.transportTotal, cls: 'bg-rose-400' },
+                      { val: budget.flightsTotal, cls: 'bg-brand-700' },
+                      { val: budget.hotelsTotal, cls: 'bg-brand-500' },
+                      { val: budget.foodTotal, cls: 'bg-brand-300' },
+                      { val: budget.activitiesTotal, cls: 'bg-slate-400' },
+                      { val: budget.transportTotal, cls: 'bg-slate-300' },
                     ].map((seg, idx) => (
                       <div
                         key={idx}
@@ -895,24 +894,24 @@ export const TripPlannerSection: React.FC<TripPlannerSectionProps> = ({
                   {/* Category Cards */}
                   <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3">
                     {[
-                      { labelAr: 'تذاكر الطيران', labelEn: 'Flights', val: budget.flightsTotal, dot: 'bg-amber-400' },
-                      { labelAr: 'الفندق والإقامة', labelEn: 'Hotels', val: budget.hotelsTotal, dot: 'bg-blue-500' },
-                      { labelAr: 'المطاعم والمقاهي', labelEn: 'Food & Cafés', val: budget.foodTotal, dot: 'bg-indigo-400' },
-                      { labelAr: 'الأنشطة والتذاكر', labelEn: 'Activities', val: budget.activitiesTotal, dot: 'bg-violet-400' },
-                      { labelAr: 'المطار والمواصلات', labelEn: 'Transport', val: budget.transportTotal, dot: 'bg-rose-400' },
+                      { labelAr: 'تذاكر الطيران', labelEn: 'Flights', val: budget.flightsTotal, dot: 'bg-brand-700' },
+                      { labelAr: 'الفندق والإقامة', labelEn: 'Hotels', val: budget.hotelsTotal, dot: 'bg-brand-500' },
+                      { labelAr: 'المطاعم والمقاهي', labelEn: 'Food & Cafés', val: budget.foodTotal, dot: 'bg-brand-300' },
+                      { labelAr: 'الأنشطة والتذاكر', labelEn: 'Activities', val: budget.activitiesTotal, dot: 'bg-slate-400' },
+                      { labelAr: 'المطار والمواصلات', labelEn: 'Transport', val: budget.transportTotal, dot: 'bg-slate-300' },
                     ].map((cat) => (
                       <div
                         key={cat.labelEn}
-                        className="rounded-2xl bg-slate-900/75 border border-slate-800 p-3.5"
+                        className="rounded-xl bg-white border border-slate-200 p-3.5 min-w-0"
                       >
-                        <div className="flex items-center gap-2 text-xs text-slate-400">
-                          <span className={`h-2.5 w-2.5 rounded-full ${cat.dot}`} />
-                          <span>{lang === 'ar' ? cat.labelAr : cat.labelEn}</span>
+                        <div className="flex items-center gap-2 text-xs text-slate-500">
+                          <span className={`h-2.5 w-2.5 rounded-full shrink-0 ${cat.dot}`} />
+                          <span className="truncate">{lang === 'ar' ? cat.labelAr : cat.labelEn}</span>
                         </div>
-                        <div className="mt-1.5 font-latin text-base font-black text-white">
+                        <div className="mt-1.5 font-latin text-base font-bold text-ink truncate">
                           {formatMoney(cat.val, currency, lang)}
                         </div>
-                        <div className="text-[10px] text-slate-500 font-latin">
+                        <div className="text-xs text-slate-500 font-latin">
                           {Math.round((cat.val / Math.max(1, budget.grandTotal)) * 100)}%
                         </div>
                       </div>
@@ -920,67 +919,67 @@ export const TripPlannerSection: React.FC<TripPlannerSectionProps> = ({
                   </div>
                 </div>
 
-                {/* 3D Interactive Hotel Switcher */}
+                {/* Hotel Switcher */}
                 <div className="space-y-3">
-                  <h4 className="text-base font-black text-white flex items-center gap-2">
-                    <BedDouble className="h-5 w-5 text-sky-400" />
+                  <h4 className="text-base font-bold text-ink flex items-center gap-2">
+                    <BedDouble className="h-5 w-5 text-brand-600 shrink-0" />
                     {lang === 'ar'
-                      ? 'ترشيحات الفنادق المختارة لك (اضغط للتبديل وإعادة حساب الميزانية فوراً)'
-                      : 'Curated Hotel Picks (Click to Switch & Recalculate Total Budget)'}
+                      ? 'فنادق مقترحة (اختر فندقاً لإعادة حساب الميزانية)'
+                      : 'Suggested hotels (select one to update your budget)'}
                   </h4>
 
                   <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
                     {plan.hotels.map((h) => {
                       const selected = h.id === plan.selectedHotelId;
                       return (
-                        <TiltCard3D key={h.id} maxTilt={7} className="rounded-3xl">
+                        <TiltCard3D key={h.id} maxTilt={2} className="rounded-2xl">
                           <div
-                            className={`h-full rounded-3xl p-5 border flex flex-col justify-between gap-4 transition-all ${
+                            className={`h-full rounded-2xl p-5 border flex flex-col justify-between gap-4 transition-colors ${
                               selected
-                                ? 'bg-gradient-to-b from-amber-400/18 to-slate-950/90 border-amber-400 shadow-[0_18px_40px_-15px_rgba(245,158,11,0.4)]'
-                                : 'glass-card hover:border-slate-600'
+                                ? 'bg-white border-brand-600 ring-1 ring-brand-600 shadow-[var(--shadow-raised)]'
+                                : 'bg-white border-slate-200 shadow-[var(--shadow-card)] hover:border-slate-300'
                             }`}
                           >
                             <div className="space-y-2.5">
                               <div className="flex items-center justify-between">
                                 <span
-                                  className={`rounded-full px-2.5 py-0.5 text-[10px] font-black uppercase ${
+                                  className={`rounded-full px-2.5 py-0.5 text-xs font-semibold ${
                                     h.tier === 'luxury'
-                                      ? 'bg-amber-400/20 text-amber-300 border border-amber-400/40'
+                                      ? 'bg-brand-700 text-white'
                                       : h.tier === 'comfort'
-                                      ? 'bg-blue-500/20 text-blue-300 border border-blue-400/40'
-                                      : 'bg-indigo-400/20 text-indigo-200 border border-indigo-400/40'
+                                      ? 'bg-brand-50 text-brand-700 border border-brand-100'
+                                      : 'bg-slate-100 text-slate-600 border border-slate-200'
                                   }`}
                                 >
                                   {h.tier === 'budget'
                                     ? lang === 'ar'
-                                      ? 'اقتصادي ذكي'
-                                      : 'Smart Budget'
+                                      ? 'اقتصادي'
+                                      : 'Budget'
                                     : h.tier === 'comfort'
                                     ? lang === 'ar'
-                                      ? 'متوازن 5★'
+                                      ? 'متوازن'
                                       : 'Comfort'
                                     : lang === 'ar'
-                                    ? 'فخامة استثنائية'
-                                    : 'Ultra Luxury'}
+                                    ? 'فاخر'
+                                    : 'Luxury'}
                                 </span>
-                                <span className="flex items-center gap-1 text-xs font-bold text-amber-300 font-latin">
-                                  <Star className="h-3.5 w-3.5 fill-amber-300" />
+                                <span className="flex items-center gap-1 text-xs font-semibold text-ink font-latin">
+                                  <Star className="h-3.5 w-3.5 fill-amber-400 text-amber-400" />
                                   {h.rating}
                                 </span>
                               </div>
 
-                              <div>
-                                <h5 className="text-base font-black text-white">
+                              <div className="min-w-0">
+                                <h5 className="text-base font-bold text-ink">
                                   {lang === 'ar' ? h.nameAr : h.nameEn}
                                 </h5>
-                                <p className="text-xs text-slate-400 flex items-center gap-1 mt-0.5">
-                                  <MapPin className="h-3 w-3 text-amber-400 shrink-0" />
+                                <p className="text-xs text-slate-500 flex items-center gap-1 mt-0.5">
+                                  <MapPin className="h-3 w-3 text-brand-600 shrink-0" />
                                   {lang === 'ar' ? h.areaAr : h.areaEn}
                                 </p>
                               </div>
 
-                              <p className="text-xs text-blue-100/90 bg-slate-900/70 rounded-xl p-2.5">
+                              <p className="text-sm text-slate-600 bg-slate-50 rounded-lg p-2.5">
                                 {lang === 'ar' ? h.highlightAr : h.highlightEn}
                               </p>
 
@@ -988,7 +987,7 @@ export const TripPlannerSection: React.FC<TripPlannerSectionProps> = ({
                                 {(lang === 'ar' ? h.amenitiesAr : h.amenitiesEn).map((am) => (
                                   <span
                                     key={am}
-                                    className="rounded-lg bg-slate-900/80 border border-slate-800 px-2 py-1 text-[10px] text-slate-300"
+                                    className="rounded-md bg-white border border-slate-200 px-2 py-1 text-xs text-slate-600"
                                   >
                                     {am}
                                   </span>
@@ -996,15 +995,15 @@ export const TripPlannerSection: React.FC<TripPlannerSectionProps> = ({
                               </div>
                             </div>
 
-                            <div className="pt-3 border-t border-slate-800 flex items-center justify-between gap-2">
-                              <div>
-                                <div className="font-latin text-lg font-black text-white">
+                            <div className="pt-3 border-t border-slate-200 flex items-center justify-between gap-2">
+                              <div className="min-w-0">
+                                <div className="font-latin text-lg font-bold text-ink">
                                   {formatMoney(h.pricePerNightSar, currency, lang)}
-                                  <span className="text-[11px] font-normal text-slate-400">
+                                  <span className="text-xs font-normal text-slate-500">
                                     {lang === 'ar' ? ' / ليلة' : ' / night'}
                                   </span>
                                 </div>
-                                <div className="text-[11px] text-slate-400 font-latin">
+                                <div className="text-xs text-slate-500 font-latin">
                                   {lang === 'ar' ? 'الإقامة كاملة:' : 'Stay total:'}{' '}
                                   {formatMoney(
                                     h.pricePerNightSar * budget.nights * budget.rooms,
@@ -1017,10 +1016,10 @@ export const TripPlannerSection: React.FC<TripPlannerSectionProps> = ({
                               <button
                                 type="button"
                                 onClick={() => onUpdatePlan({ ...plan, selectedHotelId: h.id })}
-                                className={`rounded-xl px-3.5 py-2 text-xs font-black transition-all ${
+                                className={`shrink-0 rounded-lg px-3.5 py-2 text-xs font-semibold border transition-colors ${
                                   selected
-                                    ? 'bg-amber-400 text-slate-950'
-                                    : 'bg-slate-800 text-white hover:bg-amber-400 hover:text-slate-950'
+                                    ? 'bg-brand-600 border-brand-600 text-white'
+                                    : 'bg-white border-slate-300 text-ink hover:border-brand-500 hover:bg-brand-50'
                                 }`}
                               >
                                 {selected
@@ -1044,52 +1043,52 @@ export const TripPlannerSection: React.FC<TripPlannerSectionProps> = ({
             {/* TAB 3: Airport Arrival & Local Transport Guide */}
             {activeTab === 'transport' && (
               <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-                <div className="glass-card rounded-3xl p-5 space-y-3">
-                  <div className="h-11 w-11 rounded-2xl bg-amber-400/20 border border-amber-400/40 flex items-center justify-center text-amber-300">
+                <div className="glass-card rounded-2xl p-5 space-y-3">
+                  <div className="h-10 w-10 rounded-xl bg-brand-50 border border-brand-100 flex items-center justify-center text-brand-600">
                     <Plane className="h-5 w-5" />
                   </div>
-                  <h4 className="text-base font-black text-white">
+                  <h4 className="text-base font-bold text-ink">
                     {lang === 'ar' ? 'من المطار إلى الفندق' : 'Airport to Hotel Transfer'}
                   </h4>
-                  <p className="text-xs text-slate-300 leading-relaxed">
+                  <p className="text-sm text-slate-600 leading-relaxed">
                     {lang === 'ar' ? dest.airportTransferAr : dest.airportTransferEn}
                   </p>
-                  <div className="rounded-xl bg-slate-900/80 border border-slate-800 px-3 py-2 text-xs font-bold text-amber-300 font-latin">
+                  <div className="rounded-lg bg-slate-50 border border-slate-200 px-3 py-2 text-xs font-medium text-slate-600 font-latin">
                     {lang === 'ar' ? 'التكلفة المتوقعة:' : 'Estimated fare:'}{' '}
-                    {formatMoney(dest.airportTransferCostSar, currency, lang)}
+                    <span className="font-bold text-ink">{formatMoney(dest.airportTransferCostSar, currency, lang)}</span>
                   </div>
                 </div>
 
-                <div className="glass-card rounded-3xl p-5 space-y-3">
-                  <div className="h-11 w-11 rounded-2xl bg-sky-500/20 border border-sky-400/40 flex items-center justify-center text-sky-300">
+                <div className="glass-card rounded-2xl p-5 space-y-3">
+                  <div className="h-10 w-10 rounded-xl bg-brand-50 border border-brand-100 flex items-center justify-center text-brand-600">
                     <TrainFront className="h-5 w-5" />
                   </div>
-                  <h4 className="text-base font-black text-white">
+                  <h4 className="text-base font-bold text-ink">
                     {lang === 'ar' ? 'التنقل اليومي داخل المدينة' : 'Getting Around Daily'}
                   </h4>
-                  <p className="text-xs text-slate-300 leading-relaxed">
+                  <p className="text-sm text-slate-600 leading-relaxed">
                     {lang === 'ar' ? dest.localTransportAr : dest.localTransportEn}
                   </p>
-                  <div className="rounded-xl bg-slate-900/80 border border-slate-800 px-3 py-2 text-xs font-bold text-sky-300 font-latin">
+                  <div className="rounded-lg bg-slate-50 border border-slate-200 px-3 py-2 text-xs font-medium text-slate-600 font-latin">
                     {lang === 'ar' ? 'متوسط المواصلات اليومية:' : 'Daily transit avg:'}{' '}
-                    {formatMoney(dest.dailyTransportBaseSar, currency, lang)}
+                    <span className="font-bold text-ink">{formatMoney(dest.dailyTransportBaseSar, currency, lang)}</span>
                   </div>
                 </div>
 
-                <div className="glass-card rounded-3xl p-5 space-y-3">
-                  <div className="h-11 w-11 rounded-2xl bg-violet-500/20 border border-violet-400/40 flex items-center justify-center text-violet-300">
+                <div className="glass-card rounded-2xl p-5 space-y-3">
+                  <div className="h-10 w-10 rounded-xl bg-brand-50 border border-brand-100 flex items-center justify-center text-brand-600">
                     <Smartphone className="h-5 w-5" />
                   </div>
-                  <h4 className="text-base font-black text-white">
-                    {lang === 'ar' ? 'الإنترنت وشريحة eSIM' : 'Internet & eSIM Connectivity'}
+                  <h4 className="text-base font-bold text-ink">
+                    {lang === 'ar' ? 'الإنترنت وشريحة eSIM' : 'Internet & eSIM'}
                   </h4>
-                  <p className="text-xs text-slate-300 leading-relaxed">
+                  <p className="text-sm text-slate-600 leading-relaxed">
                     {lang === 'ar' ? dest.esimTipAr : dest.esimTipEn}
                   </p>
-                  <div className="rounded-xl bg-slate-900/80 border border-slate-800 px-3 py-2 text-xs font-semibold text-violet-200">
+                  <div className="rounded-lg bg-slate-50 border border-slate-200 px-3 py-2 text-xs font-medium text-slate-600">
                     {lang === 'ar'
-                      ? 'نصيحة: نزّل خرائط Google Maps Offline قبل إقلاع الطائرة!'
-                      : 'Pro Tip: Download Google Maps offline area before boarding!'}
+                      ? 'نصيحة: نزّل خرائط Google Maps بدون إنترنت قبل الإقلاع.'
+                      : 'Tip: download Google Maps offline areas before you fly.'}
                   </div>
                 </div>
               </div>
@@ -1099,75 +1098,75 @@ export const TripPlannerSection: React.FC<TripPlannerSectionProps> = ({
             {activeTab === 'essentials' && (
               <div className="space-y-4">
                 <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
-                  <div className="glass-card rounded-2xl p-4 space-y-2 border-blue-500/30">
-                    <div className="flex items-center gap-2 text-blue-300 text-xs font-bold">
+                  <div className="glass-card rounded-xl p-4 space-y-2 border-t-2 border-t-brand-600">
+                    <div className="flex items-center gap-2 text-brand-700 text-xs font-semibold">
                       <ShieldCheck className="h-4 w-4" />
                       {lang === 'ar' ? 'التأشيرة والدخول' : 'Visa & Entry'}
                     </div>
-                    <p className="text-xs text-slate-200 leading-relaxed">
+                    <p className="text-sm text-slate-600 leading-relaxed">
                       {lang === 'ar' ? dest.visaAr : dest.visaEn}
                     </p>
                   </div>
 
-                  <div className="glass-card rounded-2xl p-4 space-y-2">
-                    <div className="flex items-center gap-2 text-amber-300 text-xs font-bold">
+                  <div className="glass-card rounded-xl p-4 space-y-2">
+                    <div className="flex items-center gap-2 text-brand-700 text-xs font-semibold">
                       <CreditCard className="h-4 w-4" />
                       {lang === 'ar' ? 'العملة المحلية' : 'Local Currency'}
                     </div>
-                    <p className="text-sm font-black text-white">{dest.localCurrency}</p>
-                    <p className="text-[11px] text-slate-400">
+                    <p className="text-sm font-bold text-ink">{dest.localCurrency}</p>
+                    <p className="text-xs text-slate-500">
                       {lang === 'ar'
                         ? 'ادفع دائماً بالعملة المحلية عند أجهزة الدفع لتجنب رسوم التحويل.'
                         : 'Always select local currency at POS terminals to avoid DCC fees.'}
                     </p>
                   </div>
 
-                  <div className="glass-card rounded-2xl p-4 space-y-2">
-                    <div className="flex items-center gap-2 text-sky-300 text-xs font-bold">
+                  <div className="glass-card rounded-xl p-4 space-y-2">
+                    <div className="flex items-center gap-2 text-brand-700 text-xs font-semibold">
                       <Plug className="h-4 w-4" />
                       {lang === 'ar' ? 'مقبس الكهرباء والطوارئ' : 'Power Plug & Emergency'}
                     </div>
-                    <p className="text-sm font-black text-white">{dest.plugType}</p>
-                    <p className="text-xs text-rose-300 font-bold">
+                    <p className="text-sm font-bold text-ink">{dest.plugType}</p>
+                    <p className="text-xs text-rose-600 font-semibold">
                       {lang === 'ar' ? 'الطوارئ:' : 'Emergency:'}{' '}
                       <span className="font-latin">{dest.emergencyNumber}</span>
                     </p>
                   </div>
 
-                  <div className="glass-card rounded-2xl p-4 space-y-2">
-                    <div className="flex items-center gap-2 text-indigo-300 text-xs font-bold">
+                  <div className="glass-card rounded-xl p-4 space-y-2">
+                    <div className="flex items-center gap-2 text-brand-700 text-xs font-semibold">
                       <ThermometerSun className="h-4 w-4" />
                       {lang === 'ar' ? 'الطقس وأفضل موسم' : 'Weather & Best Season'}
                     </div>
-                    <p className="text-sm font-black text-white font-latin">
+                    <p className="text-sm font-bold text-ink font-latin">
                       ~{dest.avgTempC}°C
                     </p>
-                    <p className="text-xs text-slate-300">
+                    <p className="text-xs text-slate-500">
                       {lang === 'ar' ? dest.bestMonthsAr : dest.bestMonthsEn}
                     </p>
                   </div>
                 </div>
 
                 {/* Essential Local Phrases */}
-                <div className="glass-card rounded-3xl p-5 space-y-3">
-                  <h4 className="text-sm font-black text-white">
+                <div className="glass-card rounded-2xl p-5 space-y-3">
+                  <h4 className="text-sm font-bold text-ink">
                     {lang === 'ar'
                       ? `عبارات محلية مفيدة في ${dest.cityAr}`
-                      : `Handy Local Phrases in ${dest.cityEn}`}
+                      : `Useful local phrases in ${dest.cityEn}`}
                   </h4>
                   <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
                     {dest.phrases.map((ph, idx) => (
                       <div
                         key={idx}
-                        className="rounded-2xl bg-slate-900/80 border border-slate-800 p-3.5"
+                        className="rounded-xl bg-slate-50 border border-slate-200 p-3.5 min-w-0"
                       >
-                        <div className="text-[11px] text-slate-400">
+                        <div className="text-xs text-slate-500">
                           {lang === 'ar' ? ph.meaningAr : ph.meaningEn}
                         </div>
-                        <div className="text-base font-black text-amber-300 mt-1">
+                        <div className="text-base font-bold text-brand-700 mt-1 break-words">
                           {ph.local}
                         </div>
-                        <div className="text-xs text-slate-300 mt-0.5">{ph.pronunciation}</div>
+                        <div className="text-xs text-slate-600 mt-0.5">{ph.pronunciation}</div>
                       </div>
                     ))}
                   </div>
@@ -1175,32 +1174,33 @@ export const TripPlannerSection: React.FC<TripPlannerSectionProps> = ({
               </div>
             )}
 
-            {/* TAB 5: Smart Interactive Packing Checklist */}
+            {/* TAB 5: Packing Checklist */}
             {activeTab === 'packing' && (
-              <div className="glass-card rounded-3xl p-5 sm:p-6 space-y-5">
+              <div className="glass-card rounded-2xl p-5 sm:p-6 space-y-5">
                 <div className="flex flex-wrap items-center justify-between gap-4">
-                  <div>
-                    <h4 className="text-lg font-black text-white flex items-center gap-2">
-                      <Backpack className="h-5 w-5 text-amber-400" />
+                  <div className="min-w-0">
+                    <h4 className="text-lg font-bold text-ink flex items-center gap-2">
+                      <Backpack className="h-5 w-5 text-brand-600 shrink-0" />
                       {lang === 'ar'
-                        ? `قائمة تجهيز الشنطة الذكية لـ ${dest.cityAr}`
-                        : `Smart Packing Checklist for ${dest.cityEn}`}
+                        ? `قائمة تجهيز الشنطة لـ ${dest.cityAr}`
+                        : `Packing list for ${dest.cityEn}`}
                     </h4>
-                    <p className="text-xs text-slate-400 mt-0.5">
+                    <p className="text-sm text-slate-500 mt-0.5">
                       {lang === 'ar'
                         ? `تم تجهيز ${packingStats.done} من أصل ${packingStats.total} عنصر`
                         : `${packingStats.done} of ${packingStats.total} items packed`}
                     </p>
                   </div>
 
-                  <div className="flex items-center gap-3 min-w-[180px]">
-                    <div className="flex-1 h-2.5 rounded-full bg-slate-800 overflow-hidden">
+                  <div className="flex items-center gap-3 w-full sm:w-auto sm:min-w-[180px]">
+                    <div className="flex-1 h-2 rounded-full bg-slate-100 overflow-hidden">
                       <motion.div
                         animate={{ width: `${packingStats.pct}%` }}
-                        className="h-full bg-gradient-to-r from-amber-400 to-blue-500"
+                        transition={{ duration: 0.3 }}
+                        className="h-full bg-brand-600"
                       />
                     </div>
-                    <span className="font-latin text-sm font-black text-amber-300">
+                    <span className="font-latin text-sm font-bold text-ink">
                       {packingStats.pct}%
                     </span>
                   </div>
@@ -1214,14 +1214,14 @@ export const TripPlannerSection: React.FC<TripPlannerSectionProps> = ({
                     onChange={(e) => setNewPackText(e.target.value)}
                     placeholder={
                       lang === 'ar'
-                        ? 'أضف غرضاً خاصاً لقائمتك (مثال: كاميرا، نظارة شمسية)...'
+                        ? 'أضف غرضاً إلى قائمتك (مثال: كاميرا، نظارة شمسية)...'
                         : 'Add a personal item to pack...'
                     }
-                    className="flex-1 rounded-xl bg-slate-900/90 border border-slate-700 px-3.5 py-2 text-xs text-white focus:border-amber-400 focus:outline-none"
+                    className="flex-1 min-w-0 rounded-lg bg-white border border-slate-300 px-3.5 py-2 text-sm text-ink placeholder:text-slate-400 focus:border-brand-500 focus:ring-2 focus:ring-brand-100 focus:outline-none"
                   />
                   <button
                     type="submit"
-                    className="rounded-xl bg-amber-400 hover:bg-amber-300 px-4 py-2 text-xs font-black text-slate-950"
+                    className="btn-secondary shrink-0 rounded-lg px-4 py-2 text-sm text-brand-700"
                   >
                     {lang === 'ar' ? '+ إضافة' : '+ Add'}
                   </button>
@@ -1234,20 +1234,20 @@ export const TripPlannerSection: React.FC<TripPlannerSectionProps> = ({
                       key={item.id}
                       type="button"
                       onClick={() => togglePackItem(item.id)}
-                      className={`flex items-center gap-3 rounded-2xl p-3.5 text-start border transition-all ${
+                      className={`flex items-center gap-3 rounded-xl p-3.5 text-start border transition-colors min-w-0 ${
                         item.checked
-                          ? 'bg-amber-400/12 border-amber-400/45 text-slate-300'
-                          : 'bg-slate-900/70 border-slate-800 text-white hover:border-slate-600'
+                          ? 'bg-brand-50 border-brand-200 text-slate-500'
+                          : 'bg-white border-slate-200 text-ink hover:border-slate-300'
                       }`}
                     >
                       <CheckCircle2
                         className={`h-5 w-5 shrink-0 transition-colors ${
-                          item.checked ? 'text-amber-400' : 'text-slate-600'
+                          item.checked ? 'text-brand-600' : 'text-slate-300'
                         }`}
                       />
                       <span
-                        className={`text-xs font-semibold ${
-                          item.checked ? 'line-through opacity-70' : ''
+                        className={`text-sm font-medium min-w-0 ${
+                          item.checked ? 'line-through' : ''
                         }`}
                       >
                         {lang === 'ar' ? item.labelAr : item.labelEn}

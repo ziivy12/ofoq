@@ -145,22 +145,22 @@ export const FlightResultsSection: React.FC<FlightResultsSectionProps> = ({
             exit={{ opacity: 0, height: 0 }}
             className="overflow-hidden"
           >
-            <div className="glass-card rounded-2xl p-4 border-amber-400/40">
-              <div className="flex items-center justify-between text-xs font-bold text-amber-300 mb-2">
+            <div className="rounded-xl bg-white border border-brand-200 shadow-[var(--shadow-card)] p-4">
+              <div className="flex items-center justify-between gap-3 text-xs font-semibold text-brand-700 mb-2">
                 <span className="flex items-center gap-2">
-                  <Sparkles className="h-4 w-4 animate-spin" />
+                  <Plane className="h-4 w-4 shrink-0" />
                   {lang === 'ar'
                     ? 'جاري مسح ومقارنة الأسعار عبر 14 شركة طيران و6 مواقع حجز...'
                     : 'Scanning & comparing live fares across 14 airlines & 6 booking partners...'}
                 </span>
-                <span className="font-latin">LIVE</span>
+                <span className="font-latin shrink-0 rounded-md bg-brand-50 px-2 py-0.5 text-brand-700">LIVE</span>
               </div>
-              <div className="h-1.5 w-full rounded-full bg-slate-800 overflow-hidden">
+              <div className="h-1.5 w-full rounded-full bg-slate-100 overflow-hidden">
                 <motion.div
                   initial={{ width: '10%' }}
                   animate={{ width: '100%' }}
                   transition={{ duration: 0.65, ease: 'easeOut' }}
-                  className="h-full bg-gradient-to-r from-amber-300 via-amber-400 to-blue-500"
+                  className="h-full rounded-full bg-brand-500"
                 />
               </div>
             </div>
@@ -169,21 +169,21 @@ export const FlightResultsSection: React.FC<FlightResultsSectionProps> = ({
       </AnimatePresence>
 
       {/* Fare Insight Banner + Price Alert Button */}
-      <div className="glass-card rounded-2xl p-4 sm:p-5 border-blue-500/25 flex flex-col md:flex-row md:items-center justify-between gap-4">
-        <div className="flex items-start gap-3.5">
-          <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-blue-500/20 border border-blue-400/40 text-blue-300">
+      <div className="rounded-xl bg-brand-50 border border-brand-100 p-4 sm:p-5 flex flex-col md:flex-row md:items-center justify-between gap-4">
+        <div className="flex items-start gap-3 min-w-0">
+          <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-white border border-brand-100 text-brand-600">
             <TrendingDown className="h-5 w-5" />
           </div>
           <div>
             <div className="flex items-center gap-2 flex-wrap">
-              <span className="rounded-full bg-amber-400/20 px-2.5 py-0.5 text-[11px] font-bold text-amber-300">
+              <span className="rounded-full bg-white border border-brand-100 px-2.5 py-0.5 text-xs font-semibold text-brand-700">
                 {lang === 'ar' ? 'مؤشر توقيت الحجز' : 'Fare Trend'}
               </span>
-              <h3 className="text-sm sm:text-base font-extrabold text-white">
+              <h3 className="text-sm sm:text-base font-bold text-ink">
                 {lang === 'ar' ? aiBuyAdvice.headlineAr : aiBuyAdvice.headlineEn}
               </h3>
             </div>
-            <p className="mt-1 text-xs text-slate-400">
+            <p className="mt-1 text-xs text-slate-600">
               {lang === 'ar' ? aiBuyAdvice.detailAr : aiBuyAdvice.detailEn}
             </p>
           </div>
@@ -197,52 +197,52 @@ export const FlightResultsSection: React.FC<FlightResultsSectionProps> = ({
             setAlertSaved(true);
             setTimeout(() => setAlertSaved(false), 3000);
           }}
-          className={`shrink-0 inline-flex items-center justify-center gap-2 rounded-xl px-4 py-2.5 text-xs font-bold border transition-all ${
+          className={`shrink-0 inline-flex items-center justify-center gap-2 rounded-lg px-4 py-2.5 text-xs font-semibold border transition-colors ${
             alertSaved
-              ? 'bg-amber-400/25 border-amber-400 text-amber-200'
-              : 'bg-slate-900/80 border-slate-700 hover:border-amber-400/60 text-amber-200 hover:bg-amber-400/10'
+              ? 'bg-brand-600 border-brand-600 text-white'
+              : 'bg-white border-brand-200 text-brand-700 hover:border-brand-500 hover:bg-brand-100'
           }`}
         >
           {alertSaved ? <Check className="h-4 w-4" /> : <BellPlus className="h-4 w-4" />}
           <span>
             {alertSaved
               ? lang === 'ar'
-                ? 'تم تفعيل تنبيه انخفاض السعر!'
-                : 'Price Drop Alert Active!'
+                ? 'تم تفعيل تنبيه السعر'
+                : 'Price alert on'
               : lang === 'ar'
               ? 'فعّل تنبيه انخفاض السعر'
-              : 'Track Price Drops'}
+              : 'Track price'}
           </span>
         </button>
       </div>
 
       {/* Flexible 15-Day Cheapest Dates Price Bar Chart */}
-      <div className="glass-card rounded-2xl p-4 sm:p-5">
+      <div className="glass-card rounded-xl p-4 sm:p-5">
         <div className="flex flex-wrap items-center justify-between gap-2 mb-3.5">
           <div>
-            <h4 className="text-sm font-extrabold text-white flex items-center gap-2">
-              <Flame className="h-4 w-4 text-amber-400" />
+            <h4 className="text-sm font-bold text-ink flex items-center gap-2">
+              <Flame className="h-4 w-4 text-brand-600" />
               {lang === 'ar'
                 ? `تقويم أرخص الأيام: ${origin?.cityAr} ← ${dest?.cityAr}`
-                : `Flexible Cheapest Days: ${origin?.cityEn} → ${dest?.cityEn}`}
+                : `Flexible dates: ${origin?.cityEn} → ${dest?.cityEn}`}
             </h4>
-            <p className="text-[11px] text-slate-400 mt-0.5">
+            <p className="text-xs text-slate-500 mt-0.5">
               {lang === 'ar'
-                ? 'اضغط على أي يوم ذهبي لاختيار أرخص تذكرة متاحة فوراً'
-                : 'Click any gold bar to lock in the cheapest travel day instantly'}
+                ? 'اختر يوماً لعرض أسعاره'
+                : 'Select a day to see its fares'}
             </p>
           </div>
-          <div className="flex items-center gap-3 text-[11px] text-slate-400">
+          <div className="flex flex-wrap items-center gap-3 text-xs text-slate-500">
             <span className="flex items-center gap-1.5">
-              <span className="h-2.5 w-2.5 rounded-full bg-amber-400" />
+              <span className="h-2.5 w-2.5 rounded-full bg-brand-300" />
               {lang === 'ar' ? 'الأرخص' : 'Cheapest'}
             </span>
             <span className="flex items-center gap-1.5">
-              <span className="h-2.5 w-2.5 rounded-full bg-blue-400" />
+              <span className="h-2.5 w-2.5 rounded-full bg-slate-300" />
               {lang === 'ar' ? 'متوسط' : 'Average'}
             </span>
             <span className="flex items-center gap-1.5">
-              <span className="h-2.5 w-2.5 rounded-full bg-rose-400/80" />
+              <span className="h-2.5 w-2.5 rounded-full bg-accent-300" />
               {lang === 'ar' ? 'مرتفع' : 'Peak'}
             </span>
           </div>
@@ -254,28 +254,28 @@ export const FlightResultsSection: React.FC<FlightResultsSectionProps> = ({
             const barPct = Math.max(26, Math.round((pt.priceSar / maxDatePrice) * 100));
             const barColor =
               pt.level === 'cheap'
-                ? 'from-amber-400 to-yellow-300'
+                ? 'bg-brand-300'
                 : pt.level === 'mid'
-                ? 'from-blue-500 to-indigo-400'
-                : 'from-rose-500 to-pink-500';
+                ? 'bg-slate-300'
+                : 'bg-accent-300';
             return (
               <button
                 key={pt.date}
                 type="button"
                 onClick={() => onSelectDate(pt.date)}
-                className={`group flex-1 min-w-[60px] flex flex-col items-center rounded-xl p-1.5 transition-all border ${
+                className={`group flex-1 min-w-[60px] flex flex-col items-center rounded-lg p-1.5 transition-colors border ${
                   isSelected
-                    ? 'bg-amber-400/15 border-amber-400 shadow-[0_0_20px_-6px_rgba(245,158,11,0.55)]'
-                    : 'bg-slate-900/50 border-transparent hover:border-slate-700 hover:bg-slate-800/60'
+                    ? 'bg-brand-50 border-brand-600 ring-1 ring-brand-600'
+                    : 'bg-white border-slate-200 hover:border-slate-300 hover:bg-slate-50'
                 }`}
               >
                 <span
-                  className={`font-latin text-[10px] font-bold mb-1.5 ${
+                  className={`font-latin text-xs font-semibold mb-1.5 ${
                     pt.level === 'cheap'
-                      ? 'text-amber-300'
+                      ? 'text-brand-700'
                       : isSelected
-                      ? 'text-white'
-                      : 'text-slate-300'
+                      ? 'text-ink'
+                      : 'text-slate-600'
                   }`}
                 >
                   {formatMoney(pt.priceSar, currency, lang)}
@@ -285,15 +285,15 @@ export const FlightResultsSection: React.FC<FlightResultsSectionProps> = ({
                     initial={{ height: 0 }}
                     animate={{ height: `${barPct}%` }}
                     transition={{ duration: 0.4 }}
-                    className={`w-full max-w-[26px] rounded-t-md bg-gradient-to-t ${barColor} ${
-                      isSelected ? 'opacity-100' : 'opacity-70 group-hover:opacity-100'
+                    className={`w-full max-w-[26px] rounded-t-md ${barColor} ${
+                      isSelected ? 'opacity-100' : 'opacity-85 group-hover:opacity-100'
                     }`}
                   />
                 </div>
-                <span className="mt-1.5 text-[10px] font-bold text-slate-200">
+                <span className="mt-1.5 text-xs font-semibold text-ink">
                   {lang === 'ar' ? pt.dayShortAr : pt.dayShortEn}
                 </span>
-                <span className="text-[10px] text-slate-400 font-latin">
+                <span className="text-xs text-slate-500 font-latin">
                   {pt.dayNum} {lang === 'ar' ? pt.monthShortAr : pt.monthShortEn}
                 </span>
               </button>
@@ -309,13 +309,13 @@ export const FlightResultsSection: React.FC<FlightResultsSectionProps> = ({
           <button
             type="button"
             onClick={() => setShowMobileFilters((s) => !s)}
-            className="w-full glass-card rounded-2xl px-4 py-3 text-xs font-bold text-white flex items-center justify-between"
+            className="w-full glass-card rounded-xl px-4 py-3 text-xs font-semibold text-ink flex items-center justify-between"
           >
             <span className="flex items-center gap-2">
-              <SlidersHorizontal className="h-4 w-4 text-amber-400" />
-              {lang === 'ar' ? 'تصفية النتائج' : 'Filter Flights'}
+              <SlidersHorizontal className="h-4 w-4 text-brand-600" />
+              {lang === 'ar' ? 'تصفية النتائج' : 'Filters'}
             </span>
-            <span className="text-amber-300 font-latin">
+            <span className="text-brand-700 font-latin">
               {filteredOffers.length} / {offers.length}
             </span>
           </button>
@@ -325,11 +325,11 @@ export const FlightResultsSection: React.FC<FlightResultsSectionProps> = ({
         <aside
           className={`lg:col-span-3 space-y-4 ${showMobileFilters ? 'block' : 'hidden lg:block'}`}
         >
-          <div className="glass-card rounded-2xl p-4 space-y-5 sticky top-20">
+          <div className="bg-white border border-slate-200 shadow-[var(--shadow-card)] rounded-xl p-4 space-y-5 lg:sticky lg:top-20">
             <div className="flex items-center justify-between">
-              <h4 className="text-sm font-extrabold text-white flex items-center gap-2">
-                <Filter className="h-4 w-4 text-amber-400" />
-                {lang === 'ar' ? 'تصفية ذكية' : 'Smart Filters'}
+              <h4 className="text-sm font-bold text-ink flex items-center gap-2">
+                <Filter className="h-4 w-4 text-brand-600" />
+                {lang === 'ar' ? 'تصفية النتائج' : 'Filters'}
               </h4>
               <button
                 type="button"
@@ -339,7 +339,7 @@ export const FlightResultsSection: React.FC<FlightResultsSectionProps> = ({
                   setSelectedAirlines([]);
                   setMaxPriceLimit(null);
                 }}
-                className="text-[11px] font-semibold text-amber-400 hover:underline"
+                className="text-xs font-semibold text-brand-700 hover:underline"
               >
                 {lang === 'ar' ? 'إعادة ضبط' : 'Reset'}
               </button>
@@ -347,7 +347,7 @@ export const FlightResultsSection: React.FC<FlightResultsSectionProps> = ({
 
             {/* Stops */}
             <div className="space-y-2">
-              <div className="text-xs font-bold text-slate-300">
+              <div className="text-xs font-semibold text-slate-700">
                 {lang === 'ar' ? 'محطات التوقف' : 'Stops'}
               </div>
               <div className="grid grid-cols-3 gap-1.5">
@@ -362,10 +362,10 @@ export const FlightResultsSection: React.FC<FlightResultsSectionProps> = ({
                     key={opt.id}
                     type="button"
                     onClick={() => setStopsFilter(opt.id)}
-                    className={`rounded-xl py-2 text-[11px] font-bold border transition-all ${
+                    className={`rounded-lg py-2 text-xs font-semibold border transition-colors ${
                       stopsFilter === opt.id
-                        ? 'bg-amber-400/20 border-amber-400 text-amber-200'
-                        : 'bg-slate-900/70 border-slate-800 text-slate-300 hover:border-slate-600'
+                        ? 'bg-brand-50 border-brand-600 text-brand-700'
+                        : 'bg-white border-slate-200 text-slate-600 hover:border-slate-300'
                     }`}
                   >
                     {lang === 'ar' ? opt.ar : opt.en}
@@ -377,10 +377,10 @@ export const FlightResultsSection: React.FC<FlightResultsSectionProps> = ({
             {/* Price Range */}
             <div className="space-y-2">
               <div className="flex items-center justify-between text-xs">
-                <span className="font-bold text-slate-300">
+                <span className="font-semibold text-slate-700">
                   {lang === 'ar' ? 'أقصى سعر للتذكرة' : 'Max Fare'}
                 </span>
-                <span className="font-latin font-extrabold text-amber-300">
+                <span className="font-latin font-bold text-ink">
                   {formatMoney(effectiveMaxPrice, currency, lang)}
                 </span>
               </div>
@@ -393,29 +393,29 @@ export const FlightResultsSection: React.FC<FlightResultsSectionProps> = ({
                 onChange={(e) => setMaxPriceLimit(Number(e.target.value))}
                 className="w-full ofoq-range"
               />
-              <div className="flex justify-between text-[10px] text-slate-500 font-latin">
+              <div className="flex justify-between text-xs text-slate-500 font-latin">
                 <span>{formatMoney(priceBounds.min, currency, lang)}</span>
                 <span>{formatMoney(priceBounds.max, currency, lang)}</span>
               </div>
             </div>
 
             {/* Checked Baggage Toggle */}
-            <label className="flex items-center justify-between rounded-xl bg-slate-900/70 border border-slate-800 p-3 cursor-pointer">
-              <span className="flex items-center gap-2 text-xs font-bold text-slate-200">
-                <Luggage className="h-4 w-4 text-amber-400" />
+            <label className="flex items-center justify-between gap-2 rounded-lg bg-slate-50 border border-slate-200 p-3 cursor-pointer">
+              <span className="flex items-center gap-2 text-xs font-semibold text-slate-700">
+                <Luggage className="h-4 w-4 text-brand-600" />
                 {lang === 'ar' ? 'شامل شحن الحقائب' : 'Checked Bag Included'}
               </span>
               <input
                 type="checkbox"
                 checked={baggageOnly}
                 onChange={(e) => setBaggageOnly(e.target.checked)}
-                className="h-4 w-4 accent-amber-400 rounded"
+                className="h-4 w-4 accent-brand-600 rounded"
               />
             </label>
 
             {/* Airlines List */}
             <div className="space-y-2">
-              <div className="text-xs font-bold text-slate-300">
+              <div className="text-xs font-semibold text-slate-700">
                 {lang === 'ar' ? 'شركات الطيران' : 'Airlines'}
               </div>
               <div className="space-y-1.5 max-h-56 overflow-y-auto pe-1">
@@ -426,22 +426,21 @@ export const FlightResultsSection: React.FC<FlightResultsSectionProps> = ({
                       key={al.code}
                       type="button"
                       onClick={() => toggleAirline(al.code)}
-                      className={`w-full flex items-center justify-between rounded-xl px-2.5 py-2 text-xs border transition-all ${
+                      className={`w-full flex items-center justify-between rounded-lg px-2.5 py-2 text-xs border transition-colors ${
                         checked
-                          ? 'bg-amber-400/15 border-amber-400/60 text-white'
-                          : 'bg-slate-900/50 border-slate-800/80 text-slate-300 hover:border-slate-700'
+                          ? 'bg-brand-50 border-brand-600 text-ink'
+                          : 'bg-white border-slate-200 text-slate-600 hover:border-slate-300'
                       }`}
                     >
-                      <span className="flex items-center gap-2 truncate">
+                      <span className="flex items-center gap-2 min-w-0 truncate">
                         <span
-                          className="h-2.5 w-2.5 rounded-full shrink-0"
-                          style={{ backgroundColor: al.color }}
+                          className={`h-2.5 w-2.5 rounded-full shrink-0 ${checked ? 'bg-brand-600' : 'bg-slate-300'}`}
                         />
                         <span className="truncate font-semibold">
                           {lang === 'ar' ? al.nameAr : al.nameEn}
                         </span>
                       </span>
-                      <span className="font-latin text-[11px] text-amber-300 shrink-0 ms-2">
+                      <span className="font-latin text-xs font-semibold text-ink shrink-0 ms-2">
                         {formatMoney(al.minSar, currency, lang)}
                       </span>
                     </button>
@@ -455,7 +454,7 @@ export const FlightResultsSection: React.FC<FlightResultsSectionProps> = ({
         {/* Results Column */}
         <div className="lg:col-span-9 space-y-4">
           {/* Wego-Style Sort Summary Cards (Cheapest / Best Value / Fastest) */}
-          <div className="grid grid-cols-3 gap-2.5">
+          <div className="grid grid-cols-3 gap-2">
             {(
               [
                 {
@@ -497,22 +496,22 @@ export const FlightResultsSection: React.FC<FlightResultsSectionProps> = ({
                   key={tab.id}
                   type="button"
                   onClick={() => setSortBy(tab.id)}
-                  className={`rounded-2xl p-3 sm:p-3.5 text-start border transition-all ${
+                  className={`min-w-0 rounded-xl p-3 sm:p-3.5 text-start border bg-white transition-colors ${
                     active
-                      ? 'bg-gradient-to-br from-amber-400/20 to-blue-600/15 border-amber-400/75 shadow-[0_10px_30px_-12px_rgba(245,158,11,0.45)]'
-                      : 'glass-card hover:border-slate-600'
+                      ? 'border-brand-600 ring-1 ring-brand-600 shadow-[var(--shadow-card)]'
+                      : 'border-slate-200 shadow-[var(--shadow-card)] hover:border-slate-300'
                   }`}
                 >
-                  <div className="flex items-center gap-1.5 text-xs font-bold text-slate-200">
-                    <Icon className={`h-3.5 w-3.5 ${active ? 'text-amber-300' : 'text-slate-400'}`} />
-                    <span>{lang === 'ar' ? tab.titleAr : tab.titleEn}</span>
+                  <div className="flex items-center gap-1.5 text-xs font-semibold text-slate-700 min-w-0">
+                    <Icon className={`h-3.5 w-3.5 ${active ? 'text-brand-600' : 'text-slate-400'}`} />
+                    <span className="truncate">{lang === 'ar' ? tab.titleAr : tab.titleEn}</span>
                   </div>
                   {tab.priceSar && (
-                    <div className="mt-1 font-latin text-sm sm:text-lg font-black text-white">
+                    <div className="mt-1 font-latin text-sm sm:text-lg font-bold text-ink truncate">
                       {formatMoney(tab.priceSar, currency, lang)}
                     </div>
                   )}
-                  <div className="text-[11px] text-slate-400 font-latin">{tab.sub}</div>
+                  <div className="text-xs text-slate-500 font-latin truncate">{tab.sub}</div>
                 </button>
               );
             })}
@@ -520,9 +519,9 @@ export const FlightResultsSection: React.FC<FlightResultsSectionProps> = ({
 
           {/* Flight Offer Cards */}
           {filteredOffers.length === 0 ? (
-            <div className="glass-card rounded-3xl p-10 text-center space-y-3">
-              <Plane className="h-10 w-10 text-slate-500 mx-auto" />
-              <h4 className="text-base font-bold text-white">
+            <div className="glass-card rounded-xl p-8 sm:p-10 text-center space-y-3">
+              <Plane className="h-10 w-10 text-slate-400 mx-auto" />
+              <h4 className="text-base font-bold text-ink">
                 {lang === 'ar'
                   ? 'لا توجد رحلات مطابقة للفلتر الحالي'
                   : 'No flights match your current filters'}
@@ -535,7 +534,7 @@ export const FlightResultsSection: React.FC<FlightResultsSectionProps> = ({
                   setSelectedAirlines([]);
                   setMaxPriceLimit(null);
                 }}
-                className="rounded-xl bg-amber-400 px-5 py-2 text-xs font-extrabold text-slate-950"
+                className="btn-secondary rounded-lg px-5 py-2 text-xs"
               >
                 {lang === 'ar' ? 'عرض جميع الرحلات' : 'Show All Flights'}
               </button>
@@ -545,38 +544,38 @@ export const FlightResultsSection: React.FC<FlightResultsSectionProps> = ({
               {filteredOffers.map((offer, idx) => (
                 <motion.article
                   key={offer.id}
-                  initial={{ opacity: 0, y: 16 }}
+                  initial={{ opacity: 0, y: 6 }}
                   animate={{ opacity: 1, y: 0 }}
-                  transition={{ duration: 0.3, delay: Math.min(idx * 0.045, 0.35) }}
-                  className="glass-card glass-card-hover rounded-3xl p-4 sm:p-5 relative overflow-hidden"
+                  transition={{ duration: 0.2, delay: Math.min(idx * 0.03, 0.2) }}
+                  className="bg-white border border-slate-200 shadow-[var(--shadow-card)] glass-card-hover rounded-xl p-4 sm:p-5 relative overflow-hidden"
                 >
                   {/* Top Badge Ribbon */}
                   {offer.badge && (
                     <div className="mb-3 flex items-center justify-between flex-wrap gap-2">
                       <span
-                        className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-[11px] font-black ${
+                        className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 text-xs font-semibold ${
                           offer.badge === 'cheapest'
-                            ? 'bg-amber-400 text-slate-950'
+                            ? 'bg-accent-50 text-accent-700 border border-accent-100'
                             : offer.badge === 'fastest'
-                            ? 'bg-blue-400 text-slate-950'
-                            : 'bg-indigo-400 text-slate-950'
+                            ? 'bg-brand-50 text-brand-700 border border-brand-100'
+                            : 'bg-brand-50 text-brand-700 border border-brand-100'
                         }`}
                       >
                         <Sparkles className="h-3 w-3" />
                         {offer.badge === 'cheapest'
                           ? lang === 'ar'
-                            ? 'أرخص تذكرة مضمونة'
-                            : 'Cheapest Guaranteed'
+                            ? 'الأرخص'
+                            : 'Cheapest'
                           : offer.badge === 'fastest'
                           ? lang === 'ar'
                             ? 'أسرع رحلة'
-                            : 'Fastest Route'
+                            : 'Fastest'
                           : lang === 'ar'
-                          ? 'الأفضل قيمة وتقييماً'
-                          : 'Best Overall Value'}
+                          ? 'الأفضل قيمة'
+                          : 'Best value'}
                       </span>
 
-                      <span className="text-[11px] font-semibold text-amber-300">
+                      <span className="text-xs font-semibold text-emerald-700">
                         {lang === 'ar'
                           ? `توفير ${formatMoney(offer.savingsSar, currency, lang)} مقارنة بمتوسط السوق`
                           : `Save ${formatMoney(offer.savingsSar, currency, lang)} vs avg fare`}
@@ -588,42 +587,39 @@ export const FlightResultsSection: React.FC<FlightResultsSectionProps> = ({
                     {/* Airline + Legs */}
                     <div className="md:col-span-8 space-y-3.5">
                       {/* Outbound Leg */}
-                      <div className="flex items-center gap-3 sm:gap-4">
+                      <div className="flex items-center gap-3 sm:gap-4 min-w-0">
                         <div
-                          className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl font-latin font-black text-white shadow-lg text-sm"
-                          style={{
-                            background: `linear-gradient(135deg, ${offer.airline.primaryColor}, ${offer.airline.secondaryColor})`,
-                          }}
+                          className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-brand-50 border border-brand-100 font-latin font-bold text-brand-700 text-sm"
                         >
                           {offer.airline.code}
                         </div>
 
-                        <div className="flex-1 grid grid-cols-3 items-center gap-2">
+                        <div className="flex-1 min-w-0 grid grid-cols-3 items-center gap-2">
                           <div>
-                            <div className="font-latin text-lg sm:text-xl font-black text-white">
+                            <div className="font-latin text-lg sm:text-xl font-bold text-ink">
                               {offer.outbound.departureTime}
                             </div>
-                            <div className="font-latin text-xs font-bold text-slate-400">
+                            <div className="font-latin text-xs font-semibold text-slate-500">
                               {offer.outbound.originCode}
                             </div>
                           </div>
 
                           <div className="text-center">
-                            <div className="text-[11px] font-semibold text-slate-300">
+                            <div className="text-xs font-medium text-slate-500">
                               {formatDuration(offer.outbound.durationMinutes, lang)}
                             </div>
                             <div className="my-1 flex items-center gap-1">
-                              <span className="h-1.5 w-1.5 rounded-full bg-slate-500" />
-                              <div className="h-[2px] flex-1 bg-gradient-to-r from-slate-600 via-amber-400 to-slate-600 relative">
+                              <span className="h-1.5 w-1.5 rounded-full bg-slate-300" />
+                              <div className="h-px flex-1 bg-slate-300 relative">
                                 {offer.outbound.stops > 0 && (
-                                  <span className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 h-2 w-2 rounded-full bg-blue-400 ring-2 ring-slate-950" />
+                                  <span className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 h-2 w-2 rounded-full bg-white border-2 border-slate-400" />
                                 )}
                               </div>
-                              <Plane className="h-3.5 w-3.5 text-amber-400 shrink-0" />
+                              <Plane className="h-3.5 w-3.5 text-slate-400 shrink-0" />
                             </div>
                             <div
-                              className={`text-[11px] font-bold ${
-                                offer.outbound.stops === 0 ? 'text-blue-300' : 'text-amber-300'
+                              className={`text-xs font-medium truncate ${
+                                offer.outbound.stops === 0 ? 'text-emerald-700' : 'text-slate-500'
                               }`}
                             >
                               {offer.outbound.stops === 0
@@ -637,13 +633,13 @@ export const FlightResultsSection: React.FC<FlightResultsSectionProps> = ({
                           </div>
 
                           <div className="text-end">
-                            <div className="font-latin text-lg sm:text-xl font-black text-white">
+                            <div className="font-latin text-lg sm:text-xl font-bold text-ink">
                               {offer.outbound.arrivalTime}
                               {offer.outbound.nextDayArrival && (
-                                <sup className="text-[10px] text-rose-400 ms-0.5">+1</sup>
+                                <sup className="text-[10px] font-semibold text-slate-500 ms-0.5">+1</sup>
                               )}
                             </div>
-                            <div className="font-latin text-xs font-bold text-slate-400">
+                            <div className="font-latin text-xs font-semibold text-slate-500">
                               {offer.outbound.destinationCode}
                             </div>
                           </div>
@@ -652,22 +648,22 @@ export const FlightResultsSection: React.FC<FlightResultsSectionProps> = ({
 
                       {/* Return Leg (if roundtrip) */}
                       {offer.inbound && (
-                        <div className="flex items-center gap-3 sm:gap-4 pt-2.5 border-t border-slate-800/80">
-                          <div className="w-12 text-center text-[10px] font-bold text-sky-400 shrink-0">
-                            {lang === 'ar' ? 'العودة' : 'RETURN'}
+                        <div className="flex items-center gap-3 sm:gap-4 pt-2.5 border-t border-slate-100 min-w-0">
+                          <div className="w-11 text-center text-[10px] font-semibold uppercase text-slate-500 shrink-0">
+                            {lang === 'ar' ? 'العودة' : 'Return'}
                           </div>
-                          <div className="flex-1 grid grid-cols-3 items-center gap-2 text-slate-300">
+                          <div className="flex-1 min-w-0 grid grid-cols-3 items-center gap-2 text-slate-600">
                             <div>
-                              <span className="font-latin text-sm font-bold text-white">
+                              <span className="font-latin text-sm font-bold text-ink">
                                 {offer.inbound.departureTime}
                               </span>
-                              <span className="font-latin text-[11px] text-slate-400 ms-1.5">
+                              <span className="font-latin text-xs text-slate-500 ms-1.5">
                                 {offer.inbound.originCode}
                               </span>
                             </div>
-                            <div className="text-center text-[11px] text-slate-400">
+                            <div className="text-center text-xs text-slate-500">
                               {formatDuration(offer.inbound.durationMinutes, lang)} •{' '}
-                              <span className={offer.inbound.stops === 0 ? 'text-blue-300' : 'text-amber-300'}>
+                              <span className={offer.inbound.stops === 0 ? 'text-emerald-700' : 'text-slate-500'}>
                                 {offer.inbound.stops === 0
                                   ? lang === 'ar'
                                     ? 'مباشر'
@@ -678,10 +674,10 @@ export const FlightResultsSection: React.FC<FlightResultsSectionProps> = ({
                               </span>
                             </div>
                             <div className="text-end">
-                              <span className="font-latin text-sm font-bold text-white">
+                              <span className="font-latin text-sm font-bold text-ink">
                                 {offer.inbound.arrivalTime}
                               </span>
-                              <span className="font-latin text-[11px] text-slate-400 ms-1.5">
+                              <span className="font-latin text-xs text-slate-500 ms-1.5">
                                 {offer.inbound.destinationCode}
                               </span>
                             </div>
@@ -690,14 +686,14 @@ export const FlightResultsSection: React.FC<FlightResultsSectionProps> = ({
                       )}
 
                       {/* Meta Perks + Wego Mini Provider Strip */}
-                      <div className="flex flex-wrap items-center gap-2 pt-1 text-[11px] text-slate-400">
-                        <span className="font-bold text-slate-200">
+                      <div className="flex flex-wrap items-center gap-x-2 gap-y-1 pt-1 text-xs text-slate-500">
+                        <span className="font-semibold text-ink">
                           {lang === 'ar' ? offer.airline.nameAr : offer.airline.nameEn}
                         </span>
                         <span>•</span>
                         <span className="font-latin">{offer.outbound.aircraft}</span>
                         <span>•</span>
-                        <span className="inline-flex items-center gap-1 text-amber-300">
+                        <span className="inline-flex items-center gap-1 text-slate-600">
                           <Luggage className="h-3 w-3" />
                           {offer.baggageKg > 0
                             ? `${offer.baggageKg}kg`
@@ -706,7 +702,7 @@ export const FlightResultsSection: React.FC<FlightResultsSectionProps> = ({
                             : 'Cabin only'}
                         </span>
                         {offer.hasWifi && (
-                          <span className="inline-flex items-center gap-1 text-blue-300">
+                          <span className="inline-flex items-center gap-1 text-slate-600">
                             <Wifi className="h-3 w-3" /> Wi-Fi
                           </span>
                         )}
@@ -714,23 +710,23 @@ export const FlightResultsSection: React.FC<FlightResultsSectionProps> = ({
                     </div>
 
                     {/* Right Price & Wego Comparison CTA Column */}
-                    <div className="md:col-span-4 md:border-s border-slate-800/80 md:ps-4 flex flex-col justify-between gap-3">
-                      <div className="flex md:flex-col items-baseline md:items-end justify-between">
-                        <div className="text-[11px] text-slate-400">
+                    <div className="md:col-span-4 md:border-s border-slate-100 md:ps-4 flex flex-col justify-between gap-3 min-w-0">
+                      <div className="flex md:flex-col items-baseline md:items-end justify-between flex-wrap gap-x-2">
+                        <div className="text-xs text-slate-500">
                           {lang === 'ar'
                             ? `أرخص سعر عبر ${offer.providers[0].provider.nameAr}`
                             : `Lowest via ${offer.providers[0].provider.nameEn}`}
                         </div>
                         <div className="text-end">
-                          <span className="font-latin text-xs text-slate-500 line-through me-2">
+                          <span className="font-latin text-xs text-slate-400 line-through me-2">
                             {formatMoney(offer.avgMarketPriceSar, currency, lang)}
                           </span>
-                          <span className="font-latin text-2xl font-black text-gradient-aurora">
+                          <span className="font-latin text-2xl font-bold text-ink">
                             {formatMoney(offer.cheapestPriceSar, currency, lang)}
                           </span>
                         </div>
                         {params.passengers > 1 && (
-                          <div className="text-[11px] text-slate-400 font-latin">
+                          <div className="text-xs text-slate-500 font-latin">
                             {lang === 'ar' ? 'الإجمالي:' : 'Total:'}{' '}
                             {formatMoney(offer.cheapestPriceSar * params.passengers, currency, lang)}
                           </div>
@@ -742,10 +738,10 @@ export const FlightResultsSection: React.FC<FlightResultsSectionProps> = ({
                         {offer.providers.slice(0, 3).map((q, pIdx) => (
                           <span
                             key={q.provider.id}
-                            className={`rounded-lg px-2 py-0.5 text-[10px] font-semibold border ${
+                            className={`rounded-md px-2 py-0.5 text-xs font-medium border ${
                               pIdx === 0
-                                ? 'bg-amber-400/15 border-amber-400/50 text-amber-200'
-                                : 'bg-slate-900/70 border-slate-800 text-slate-400'
+                                ? 'bg-brand-50 border-brand-100 text-brand-700'
+                                : 'bg-white border-slate-200 text-slate-500'
                             }`}
                           >
                             {lang === 'ar' ? q.provider.nameAr : q.provider.nameEn}:{' '}
@@ -758,20 +754,20 @@ export const FlightResultsSection: React.FC<FlightResultsSectionProps> = ({
                         <button
                           type="button"
                           onClick={() => onInspectOffer(offer)}
-                          className="w-full rounded-xl bg-gradient-to-r from-amber-300 via-amber-400 to-yellow-400 hover:brightness-110 py-2.5 px-4 text-xs font-black text-slate-950 shadow-lg shadow-amber-500/20 transition-all"
+                          className="btn-primary w-full rounded-lg bg-accent-500 hover:bg-accent-600 py-2.5 px-4 text-sm font-semibold text-white"
                         >
                           {lang === 'ar'
                             ? `قارن ${offer.providers.length} مواقع واحجز`
-                            : `Compare ${offer.providers.length} Sites & Book`}
+                            : `Compare ${offer.providers.length} sites`}
                         </button>
                         <button
                           type="button"
                           onClick={() => onPlanWithOffer(offer)}
-                          className="w-full rounded-xl bg-slate-900/90 hover:bg-blue-500/15 border border-slate-700 hover:border-blue-400/60 py-2 px-3 text-xs font-bold text-blue-200 flex items-center justify-center gap-1.5 transition-all"
+                          className="btn-secondary w-full rounded-lg py-2 px-3 text-sm"
                         >
-                          <Compass className="h-3.5 w-3.5 text-blue-400" />
+                          <Compass className="h-4 w-4 text-brand-600" />
                           <span>
-                            {lang === 'ar' ? 'خطّط الرحلة من أ إلى ي' : 'Plan Full A-Z Trip'}
+                            {lang === 'ar' ? 'خطّط الرحلة' : 'Plan trip'}
                           </span>
                         </button>
                       </div>

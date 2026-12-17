@@ -2,13 +2,13 @@ import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import {
   ArrowLeftRight,
+  ArrowUpDown,
   Calendar,
   ChevronDown,
   MapPin,
   PlaneLanding,
   PlaneTakeoff,
   Search,
-  Sparkles,
   Users,
 } from 'lucide-react';
 import { AIRPORTS, AIRPORT_MAP } from '../data/airports';
@@ -23,6 +23,23 @@ interface FlightSearchBarProps {
 }
 
 const POPULAR_QUICK_CODES = ['IST', 'TYO', 'LHR', 'DXB', 'MLE', 'ZRH', 'CDG', 'DPS'];
+
+/* Shared field styles */
+const FIELD_BASE =
+  'w-full h-full min-w-0 text-start rounded-xl bg-white border px-3.5 py-2.5 transition-colors';
+const FIELD_IDLE = 'border-slate-200 hover:border-slate-300';
+const FIELD_ACTIVE = 'border-brand-500 ring-2 ring-brand-100';
+const FIELD_LABEL = 'flex items-center gap-1.5 text-xs font-semibold text-slate-500';
+const DROPDOWN_ANIM = {
+  initial: { opacity: 0, y: 4 },
+  animate: { opacity: 1, y: 0 },
+  exit: { opacity: 0, y: 4 },
+  transition: { duration: 0.15 },
+};
+const DROPDOWN_PANEL =
+  'absolute top-full mt-2 z-50 rounded-xl bg-white border border-slate-200 shadow-[var(--shadow-float)]';
+const SEARCH_INPUT =
+  'w-full rounded-lg bg-white border border-slate-200 px-3 py-2 text-sm text-ink placeholder-slate-400 focus:border-brand-500 focus:ring-2 focus:ring-brand-100 focus:outline-none mb-2';
 
 export const FlightSearchBar: React.FC<FlightSearchBarProps> = ({
   params,
@@ -74,9 +91,9 @@ export const FlightSearchBar: React.FC<FlightSearchBarProps> = ({
   const cabinLabel = (c: CabinClass) => {
     const map: Record<CabinClass, { ar: string; en: string }> = {
       economy: { ar: 'السياحية', en: 'Economy' },
-      premium: { ar: 'السياحية المميزة', en: 'Premium Eco' },
+      premium: { ar: 'السياحية المميزة', en: 'Premium Economy' },
       business: { ar: 'رجال الأعمال', en: 'Business' },
-      first: { ar: 'الدرجة الأولى', en: 'First Class' },
+      first: { ar: 'الدرجة الأولى', en: 'First' },
     };
     return lang === 'ar' ? map[c].ar : map[c].en;
   };
@@ -91,37 +108,37 @@ export const FlightSearchBar: React.FC<FlightSearchBarProps> = ({
     <div ref={wrapperRef} className="relative z-30">
       <form
         onSubmit={handleSubmit}
-        className="glass-panel rounded-3xl p-4 sm:p-5 border-amber-400/20"
+        className="rounded-2xl bg-white border border-slate-200 shadow-[var(--shadow-raised)] p-4 sm:p-5"
       >
-        {/* Top Row: Trip Type + Quick Popular Chips */}
+        {/* Top Row: Trip Type + Popular destinations */}
         <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
-          <div className="inline-flex rounded-full bg-slate-900/90 p-1 border border-slate-700/60">
+          <div className="inline-flex rounded-lg bg-slate-100 p-1">
             {(['roundtrip', 'oneway'] as TripType[]).map((tt) => (
               <button
                 key={tt}
                 type="button"
                 onClick={() => onChange({ ...params, tripType: tt })}
-                className={`rounded-full px-4 py-1.5 text-xs font-bold transition-all ${
+                aria-pressed={params.tripType === tt}
+                className={`rounded-md px-4 py-1.5 text-sm font-semibold transition-colors ${
                   params.tripType === tt
-                    ? 'bg-gradient-to-r from-amber-300 to-amber-400 text-slate-950 shadow-md shadow-amber-500/25'
-                    : 'text-slate-300 hover:text-white'
+                    ? 'bg-brand-600 text-white shadow-sm'
+                    : 'text-slate-600 hover:text-ink'
                 }`}
               >
                 {tt === 'roundtrip'
                   ? lang === 'ar'
                     ? 'ذهاب وعودة'
-                    : 'Round-Trip'
+                    : 'Round trip'
                   : lang === 'ar'
                   ? 'ذهاب فقط'
-                  : 'One-Way'}
+                  : 'One way'}
               </button>
             ))}
           </div>
 
-          <div className="flex items-center gap-1.5 overflow-x-auto pb-0.5 max-w-full">
-            <span className="text-[11px] text-slate-400 flex items-center gap-1 shrink-0 me-1">
-              <Sparkles className="h-3.5 w-3.5 text-amber-400" />
-              {lang === 'ar' ? 'الأكثر طلباً:' : 'Trending:'}
+          <div className="flex min-w-0 max-w-full items-center gap-1.5 overflow-x-auto pb-0.5">
+            <span className="text-xs text-slate-500 shrink-0 me-1">
+              {lang === 'ar' ? 'وجهات شائعة:' : 'Popular:'}
             </span>
             {POPULAR_QUICK_CODES.filter((c) => c !== params.originCode).slice(0, 5).map((code) => {
               const ap = AIRPORT_MAP[code];
@@ -133,10 +150,10 @@ export const FlightSearchBar: React.FC<FlightSearchBarProps> = ({
                   onClick={() => {
                     onChange({ ...params, destinationCode: code });
                   }}
-                  className={`shrink-0 rounded-full px-2.5 py-1 text-[11px] font-semibold transition-all border ${
+                  className={`shrink-0 rounded-full px-3 py-1 text-xs font-medium transition-colors border ${
                     active
-                      ? 'bg-amber-400/20 border-amber-400/70 text-amber-200'
-                      : 'bg-slate-900/60 border-slate-700/60 text-slate-300 hover:border-amber-400/50 hover:text-white'
+                      ? 'bg-brand-50 border-brand-300 text-brand-700'
+                      : 'bg-white border-slate-200 text-slate-600 hover:border-brand-300 hover:text-brand-700'
                   }`}
                 >
                   {lang === 'ar' ? ap.cityAr : ap.cityEn}
@@ -147,32 +164,32 @@ export const FlightSearchBar: React.FC<FlightSearchBarProps> = ({
         </div>
 
         {/* Main Inputs Grid */}
-        <div className="grid grid-cols-1 md:grid-cols-12 gap-2.5 items-stretch">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-3 items-stretch">
           {/* Origin + Swap + Destination */}
-          <div className="md:col-span-5 grid grid-cols-1 sm:grid-cols-2 gap-2.5 relative">
+          <div className="sm:col-span-2 lg:col-span-4 grid grid-cols-1 sm:grid-cols-2 gap-3 relative min-w-0">
             {/* Origin Selector */}
-            <div className="relative">
+            <div className="relative min-w-0">
               <button
                 type="button"
                 onClick={() => {
                   setQuery('');
                   setOpenDropdown(openDropdown === 'origin' ? null : 'origin');
                 }}
-                className="w-full h-full text-start rounded-2xl bg-slate-900/75 hover:bg-slate-900 border border-slate-700/70 hover:border-blue-400/60 px-3.5 py-2.5 transition-all"
+                className={`${FIELD_BASE} ${openDropdown === 'origin' ? FIELD_ACTIVE : FIELD_IDLE}`}
               >
-                <div className="flex items-center gap-1.5 text-[11px] text-slate-400">
-                  <PlaneTakeoff className="h-3.5 w-3.5 text-blue-400" />
-                  <span>{lang === 'ar' ? 'من (المغادرة)' : 'From'}</span>
+                <div className={FIELD_LABEL}>
+                  <PlaneTakeoff className="h-3.5 w-3.5 text-brand-600" />
+                  <span>{lang === 'ar' ? 'من' : 'From'}</span>
                 </div>
-                <div className="mt-1 flex items-baseline justify-between gap-2">
-                  <span className="font-bold text-white text-sm sm:text-base truncate">
+                <div className="mt-1 flex items-baseline justify-between gap-2 min-w-0">
+                  <span className="font-semibold text-ink text-base truncate">
                     {lang === 'ar' ? origin.cityAr : origin.cityEn}
                   </span>
-                  <span className="font-latin text-xs font-extrabold text-blue-300 bg-blue-500/15 px-1.5 py-0.5 rounded-md">
+                  <span className="font-latin text-xs font-semibold text-brand-700 bg-brand-50 px-1.5 py-0.5 rounded-md shrink-0">
                     {origin.code}
                   </span>
                 </div>
-                <div className="text-[11px] text-slate-400 truncate mt-0.5">
+                <div className="text-xs text-slate-500 truncate mt-0.5 pe-10 sm:pe-0">
                   {lang === 'ar' ? origin.airportNameAr : origin.airportNameEn}
                 </div>
               </button>
@@ -180,10 +197,8 @@ export const FlightSearchBar: React.FC<FlightSearchBarProps> = ({
               <AnimatePresence>
                 {openDropdown === 'origin' && (
                   <motion.div
-                    initial={{ opacity: 0, y: 8, scale: 0.98 }}
-                    animate={{ opacity: 1, y: 0, scale: 1 }}
-                    exit={{ opacity: 0, y: 8, scale: 0.98 }}
-                    className="absolute top-full mt-2 start-0 z-50 w-72 sm:w-80 rounded-2xl glass-panel border-blue-400/35 p-2.5 shadow-2xl"
+                    {...DROPDOWN_ANIM}
+                    className={`${DROPDOWN_PANEL} start-0 w-full sm:w-80 p-2.5`}
                   >
                     <input
                       type="text"
@@ -192,12 +207,12 @@ export const FlightSearchBar: React.FC<FlightSearchBarProps> = ({
                       onChange={(e) => setQuery(e.target.value)}
                       placeholder={
                         lang === 'ar'
-                          ? 'ابحث باسم المدينة أو رمز المطار...'
-                          : 'Search city or IATA code...'
+                          ? 'ابحث باسم المدينة أو رمز المطار'
+                          : 'Search city or airport code'
                       }
-                      className="w-full rounded-xl bg-slate-950/90 border border-slate-700 px-3 py-2 text-xs text-white placeholder-slate-400 focus:border-amber-400 focus:outline-none mb-2"
+                      className={SEARCH_INPUT}
                     />
-                    <div className="max-h-60 overflow-y-auto space-y-1 pe-1">
+                    <div className="max-h-60 overflow-y-auto space-y-0.5 pe-1">
                       {filteredAirports.map((ap) => (
                         <button
                           key={ap.code}
@@ -213,24 +228,24 @@ export const FlightSearchBar: React.FC<FlightSearchBarProps> = ({
                             });
                             setOpenDropdown(null);
                           }}
-                          className={`w-full flex items-center justify-between rounded-xl px-3 py-2 text-start text-xs transition-colors ${
+                          className={`w-full flex items-center justify-between rounded-lg px-3 py-2 text-start text-sm transition-colors ${
                             ap.code === params.originCode
-                              ? 'bg-blue-500/20 text-blue-200'
-                              : 'hover:bg-slate-800/80 text-slate-200'
+                              ? 'bg-brand-50 text-brand-800'
+                              : 'hover:bg-slate-50 text-ink'
                           }`}
                         >
                           <div className="flex items-center gap-2 min-w-0">
-                            <MapPin className="h-3.5 w-3.5 text-blue-400 shrink-0" />
-                            <div className="truncate">
-                              <div className="font-bold">
+                            <MapPin className="h-4 w-4 text-slate-400 shrink-0" />
+                            <div className="min-w-0">
+                              <div className="font-semibold truncate">
                                 {lang === 'ar' ? ap.cityAr : ap.cityEn}
                               </div>
-                              <div className="text-[10px] text-slate-400 truncate">
+                              <div className="text-xs text-slate-500 truncate">
                                 {lang === 'ar' ? ap.countryAr : ap.countryEn}
                               </div>
                             </div>
                           </div>
-                          <span className="font-latin font-bold text-blue-300 ms-2">
+                          <span className="font-latin text-xs font-semibold text-slate-600 ms-2 shrink-0">
                             {ap.code}
                           </span>
                         </button>
@@ -241,44 +256,48 @@ export const FlightSearchBar: React.FC<FlightSearchBarProps> = ({
               </AnimatePresence>
             </div>
 
-            {/* Animated Floating Swap Button */}
-            <button
-              type="button"
-              onClick={handleSwap}
-              aria-label="Swap airports"
-              className="hidden sm:flex absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 z-20 h-9 w-9 items-center justify-center rounded-full bg-slate-950 border border-amber-400/55 text-amber-300 shadow-lg hover:bg-amber-400 hover:text-slate-950 transition-colors"
-            >
-              <motion.span
-                animate={{ rotate: swapSpin }}
-                transition={{ type: 'spring', stiffness: 260, damping: 18 }}
+            {/* Swap Button (end-aligned on mobile, centred between fields from sm) */}
+            <div className="pointer-events-none absolute inset-x-0 top-1/2 z-20 flex -translate-y-1/2 justify-end pe-3 sm:justify-center sm:pe-0">
+              <button
+                type="button"
+                onClick={handleSwap}
+                aria-label={lang === 'ar' ? 'تبديل المطارات' : 'Swap airports'}
+                className="pointer-events-auto flex h-9 w-9 items-center justify-center rounded-full bg-white border border-slate-200 text-brand-700 shadow-sm hover:border-brand-400 hover:bg-brand-50 transition-colors"
               >
-                <ArrowLeftRight className="h-4 w-4" />
-              </motion.span>
-            </button>
+                <motion.span
+                  className="flex"
+                  animate={{ rotate: swapSpin }}
+                  transition={{ duration: 0.25, ease: 'easeOut' }}
+                >
+                  <ArrowUpDown className="h-4 w-4 sm:hidden" />
+                  <ArrowLeftRight className="hidden h-4 w-4 sm:block" />
+                </motion.span>
+              </button>
+            </div>
 
             {/* Destination Selector */}
-            <div className="relative">
+            <div className="relative min-w-0">
               <button
                 type="button"
                 onClick={() => {
                   setQuery('');
                   setOpenDropdown(openDropdown === 'dest' ? null : 'dest');
                 }}
-                className="w-full h-full text-start rounded-2xl bg-slate-900/75 hover:bg-slate-900 border border-slate-700/70 hover:border-amber-400/60 px-3.5 py-2.5 transition-all"
+                className={`${FIELD_BASE} ${openDropdown === 'dest' ? FIELD_ACTIVE : FIELD_IDLE}`}
               >
-                <div className="flex items-center gap-1.5 text-[11px] text-slate-400">
-                  <PlaneLanding className="h-3.5 w-3.5 text-amber-400" />
-                  <span>{lang === 'ar' ? 'إلى (الوجهة)' : 'To'}</span>
+                <div className={FIELD_LABEL}>
+                  <PlaneLanding className="h-3.5 w-3.5 text-brand-600" />
+                  <span>{lang === 'ar' ? 'إلى' : 'To'}</span>
                 </div>
-                <div className="mt-1 flex items-baseline justify-between gap-2">
-                  <span className="font-bold text-white text-sm sm:text-base truncate">
+                <div className="mt-1 flex items-baseline justify-between gap-2 min-w-0">
+                  <span className="font-semibold text-ink text-base truncate">
                     {lang === 'ar' ? dest.cityAr : dest.cityEn}
                   </span>
-                  <span className="font-latin text-xs font-extrabold text-amber-300 bg-amber-400/15 px-1.5 py-0.5 rounded-md">
+                  <span className="font-latin text-xs font-semibold text-brand-700 bg-brand-50 px-1.5 py-0.5 rounded-md shrink-0">
                     {dest.code}
                   </span>
                 </div>
-                <div className="text-[11px] text-slate-400 truncate mt-0.5">
+                <div className="text-xs text-slate-500 truncate mt-0.5">
                   {lang === 'ar' ? dest.countryAr : dest.countryEn}
                 </div>
               </button>
@@ -286,10 +305,8 @@ export const FlightSearchBar: React.FC<FlightSearchBarProps> = ({
               <AnimatePresence>
                 {openDropdown === 'dest' && (
                   <motion.div
-                    initial={{ opacity: 0, y: 8, scale: 0.98 }}
-                    animate={{ opacity: 1, y: 0, scale: 1 }}
-                    exit={{ opacity: 0, y: 8, scale: 0.98 }}
-                    className="absolute top-full mt-2 end-0 sm:start-0 z-50 w-72 sm:w-80 rounded-2xl glass-panel border-amber-400/35 p-2.5 shadow-2xl"
+                    {...DROPDOWN_ANIM}
+                    className={`${DROPDOWN_PANEL} start-0 w-full sm:w-80 p-2.5`}
                   >
                     <input
                       type="text"
@@ -298,12 +315,12 @@ export const FlightSearchBar: React.FC<FlightSearchBarProps> = ({
                       onChange={(e) => setQuery(e.target.value)}
                       placeholder={
                         lang === 'ar'
-                          ? 'ابحث عن وجهتك: طوكيو، إسطنبول، المالديف...'
-                          : 'Search destination: Tokyo, London, Maldives...'
+                          ? 'ابحث عن وجهة: طوكيو، إسطنبول، المالديف'
+                          : 'Search destination: Tokyo, London, Maldives'
                       }
-                      className="w-full rounded-xl bg-slate-950/90 border border-slate-700 px-3 py-2 text-xs text-white placeholder-slate-400 focus:border-amber-400 focus:outline-none mb-2"
+                      className={SEARCH_INPUT}
                     />
-                    <div className="max-h-60 overflow-y-auto space-y-1 pe-1">
+                    <div className="max-h-60 overflow-y-auto space-y-0.5 pe-1">
                       {filteredAirports.map((ap) => (
                         <button
                           key={ap.code}
@@ -319,24 +336,24 @@ export const FlightSearchBar: React.FC<FlightSearchBarProps> = ({
                             });
                             setOpenDropdown(null);
                           }}
-                          className={`w-full flex items-center justify-between rounded-xl px-3 py-2 text-start text-xs transition-colors ${
+                          className={`w-full flex items-center justify-between rounded-lg px-3 py-2 text-start text-sm transition-colors ${
                             ap.code === params.destinationCode
-                              ? 'bg-amber-400/20 text-amber-200'
-                              : 'hover:bg-slate-800/80 text-slate-200'
+                              ? 'bg-brand-50 text-brand-800'
+                              : 'hover:bg-slate-50 text-ink'
                           }`}
                         >
                           <div className="flex items-center gap-2 min-w-0">
-                            <MapPin className="h-3.5 w-3.5 text-amber-400 shrink-0" />
-                            <div className="truncate">
-                              <div className="font-bold">
+                            <MapPin className="h-4 w-4 text-slate-400 shrink-0" />
+                            <div className="min-w-0">
+                              <div className="font-semibold truncate">
                                 {lang === 'ar' ? ap.cityAr : ap.cityEn}
                               </div>
-                              <div className="text-[10px] text-slate-400 truncate">
+                              <div className="text-xs text-slate-500 truncate">
                                 {lang === 'ar' ? ap.countryAr : ap.countryEn}
                               </div>
                             </div>
                           </div>
-                          <span className="font-latin font-bold text-amber-300 ms-2">
+                          <span className="font-latin text-xs font-semibold text-slate-600 ms-2 shrink-0">
                             {ap.code}
                           </span>
                         </button>
@@ -349,11 +366,13 @@ export const FlightSearchBar: React.FC<FlightSearchBarProps> = ({
           </div>
 
           {/* Dates */}
-          <div className="md:col-span-3 grid grid-cols-2 gap-2">
-            <label className="rounded-2xl bg-slate-900/75 hover:bg-slate-900 border border-slate-700/70 hover:border-amber-400/50 px-3 py-2.5 transition-all cursor-pointer flex flex-col justify-between">
-              <span className="flex items-center gap-1.5 text-[11px] text-slate-400">
-                <Calendar className="h-3.5 w-3.5 text-blue-400" />
-                {lang === 'ar' ? 'المغادرة' : 'Depart'}
+          <div className="sm:col-span-2 lg:col-span-4 grid grid-cols-1 sm:grid-cols-2 gap-3 min-w-0">
+            <label
+              className={`${FIELD_BASE} ${FIELD_IDLE} focus-within:border-brand-500 focus-within:ring-2 focus-within:ring-brand-100 cursor-pointer flex flex-col justify-between`}
+            >
+              <span className={FIELD_LABEL}>
+                <Calendar className="h-3.5 w-3.5 text-brand-600" />
+                {lang === 'ar' ? 'تاريخ المغادرة' : 'Depart'}
               </span>
               <input
                 type="date"
@@ -368,20 +387,20 @@ export const FlightSearchBar: React.FC<FlightSearchBarProps> = ({
                   }
                   onChange({ ...params, departDate: nextDep, returnDate: nextRet });
                 }}
-                className="mt-1 bg-transparent text-xs sm:text-sm font-bold text-white font-latin focus:outline-none w-full"
+                className="mt-1 bg-transparent text-sm font-semibold text-ink font-latin focus:outline-none w-full min-w-0"
               />
             </label>
 
             <label
-              className={`rounded-2xl bg-slate-900/75 border border-slate-700/70 px-3 py-2.5 transition-all flex flex-col justify-between ${
+              className={`${FIELD_BASE} flex flex-col justify-between ${
                 params.tripType === 'oneway'
-                  ? 'opacity-45 cursor-not-allowed'
-                  : 'hover:bg-slate-900 hover:border-amber-400/50 cursor-pointer'
+                  ? 'border-slate-200 bg-slate-50 opacity-60 cursor-not-allowed'
+                  : `${FIELD_IDLE} focus-within:border-brand-500 focus-within:ring-2 focus-within:ring-brand-100 cursor-pointer`
               }`}
             >
-              <span className="flex items-center gap-1.5 text-[11px] text-slate-400">
-                <Calendar className="h-3.5 w-3.5 text-blue-400" />
-                {lang === 'ar' ? 'العودة' : 'Return'}
+              <span className={FIELD_LABEL}>
+                <Calendar className="h-3.5 w-3.5 text-brand-600" />
+                {lang === 'ar' ? 'تاريخ العودة' : 'Return'}
               </span>
               <input
                 type="date"
@@ -389,82 +408,88 @@ export const FlightSearchBar: React.FC<FlightSearchBarProps> = ({
                 min={params.departDate}
                 value={params.returnDate}
                 onChange={(e) => onChange({ ...params, returnDate: e.target.value })}
-                className="mt-1 bg-transparent text-xs sm:text-sm font-bold text-white font-latin focus:outline-none w-full disabled:cursor-not-allowed"
+                className="mt-1 bg-transparent text-sm font-semibold text-ink font-latin focus:outline-none w-full min-w-0 disabled:cursor-not-allowed disabled:text-slate-400"
               />
             </label>
           </div>
 
           {/* Travelers & Cabin */}
-          <div className="md:col-span-2 relative">
+          <div className="lg:col-span-2 relative min-w-0">
             <button
               type="button"
               onClick={() => setOpenDropdown(openDropdown === 'pax' ? null : 'pax')}
-              className="w-full h-full text-start rounded-2xl bg-slate-900/75 hover:bg-slate-900 border border-slate-700/70 hover:border-amber-400/50 px-3.5 py-2.5 transition-all flex flex-col justify-between"
+              className={`${FIELD_BASE} ${openDropdown === 'pax' ? FIELD_ACTIVE : FIELD_IDLE} flex flex-col justify-between`}
             >
-              <div className="flex items-center justify-between text-[11px] text-slate-400">
+              <div className={`${FIELD_LABEL} w-full justify-between`}>
                 <span className="flex items-center gap-1.5">
-                  <Users className="h-3.5 w-3.5 text-indigo-400" />
-                  {lang === 'ar' ? 'المسافرون' : 'Travelers'}
+                  <Users className="h-3.5 w-3.5 text-brand-600" />
+                  {lang === 'ar' ? 'المسافرون والدرجة' : 'Travellers & cabin'}
                 </span>
-                <ChevronDown className="h-3.5 w-3.5" />
+                <ChevronDown
+                  className={`h-4 w-4 shrink-0 text-slate-400 transition-transform ${
+                    openDropdown === 'pax' ? 'rotate-180' : ''
+                  }`}
+                />
               </div>
-              <div className="mt-1 text-sm font-bold text-white truncate">
-                {params.passengers} {lang === 'ar' ? (params.passengers > 1 ? 'مسافرين' : 'مسافر') : params.passengers > 1 ? 'Guests' : 'Guest'}
+              <div className="mt-1 text-base font-semibold text-ink truncate w-full">
+                {params.passengers} {lang === 'ar' ? (params.passengers > 1 ? 'مسافرين' : 'مسافر') : params.passengers > 1 ? 'Adults' : 'Adult'}
               </div>
-              <div className="text-[11px] text-amber-300 truncate">{cabinLabel(params.cabin)}</div>
+              <div className="text-xs text-slate-500 truncate w-full">{cabinLabel(params.cabin)}</div>
             </button>
 
             <AnimatePresence>
               {openDropdown === 'pax' && (
                 <motion.div
-                  initial={{ opacity: 0, y: 8, scale: 0.98 }}
-                  animate={{ opacity: 1, y: 0, scale: 1 }}
-                  exit={{ opacity: 0, y: 8, scale: 0.98 }}
-                  className="absolute top-full mt-2 end-0 z-50 w-64 rounded-2xl glass-panel border-amber-400/35 p-4 shadow-2xl space-y-4"
+                  {...DROPDOWN_ANIM}
+                  className={`${DROPDOWN_PANEL} end-0 w-full sm:w-72 p-4 space-y-4`}
                 >
-                  <div className="flex items-center justify-between">
-                    <span className="text-xs font-bold text-white">
+                  <div className="flex items-center justify-between gap-3">
+                    <span className="text-sm font-semibold text-ink">
                       {lang === 'ar' ? 'عدد المسافرين' : 'Passengers'}
                     </span>
-                    <div className="flex items-center gap-2.5">
+                    <div className="flex items-center gap-3">
                       <button
                         type="button"
+                        aria-label={lang === 'ar' ? 'إنقاص' : 'Decrease'}
                         onClick={() =>
                           onChange({ ...params, passengers: Math.max(1, params.passengers - 1) })
                         }
-                        className="h-7 w-7 rounded-full bg-slate-800 text-white hover:bg-amber-400 hover:text-slate-950 font-bold"
+                        className="h-8 w-8 rounded-lg border border-slate-300 bg-white text-ink font-semibold hover:border-brand-500 hover:text-brand-700 transition-colors disabled:opacity-40"
+                        disabled={params.passengers <= 1}
                       >
                         -
                       </button>
-                      <span className="font-latin font-bold text-sm w-4 text-center">
+                      <span className="font-latin font-semibold text-base text-ink w-4 text-center">
                         {params.passengers}
                       </span>
                       <button
                         type="button"
+                        aria-label={lang === 'ar' ? 'زيادة' : 'Increase'}
                         onClick={() =>
                           onChange({ ...params, passengers: Math.min(9, params.passengers + 1) })
                         }
-                        className="h-7 w-7 rounded-full bg-slate-800 text-white hover:bg-amber-400 hover:text-slate-950 font-bold"
+                        className="h-8 w-8 rounded-lg border border-slate-300 bg-white text-ink font-semibold hover:border-brand-500 hover:text-brand-700 transition-colors disabled:opacity-40"
+                        disabled={params.passengers >= 9}
                       >
                         +
                       </button>
                     </div>
                   </div>
 
-                  <div className="space-y-1.5">
-                    <div className="text-xs font-bold text-slate-300">
-                      {lang === 'ar' ? 'درجة السفر' : 'Cabin Class'}
+                  <div className="space-y-2">
+                    <div className="text-xs font-semibold text-slate-500">
+                      {lang === 'ar' ? 'درجة السفر' : 'Cabin class'}
                     </div>
-                    <div className="grid grid-cols-2 gap-1.5">
+                    <div className="grid grid-cols-2 gap-2">
                       {(['economy', 'premium', 'business', 'first'] as CabinClass[]).map((c) => (
                         <button
                           key={c}
                           type="button"
                           onClick={() => onChange({ ...params, cabin: c })}
-                          className={`rounded-xl px-2.5 py-2 text-[11px] font-bold transition-all border ${
+                          className={`rounded-lg px-2.5 py-2 text-xs font-semibold transition-colors border ${
                             params.cabin === c
-                              ? 'bg-amber-400/20 border-amber-400 text-amber-200'
-                              : 'bg-slate-900/70 border-slate-700/70 text-slate-300 hover:border-slate-500'
+                              ? 'bg-brand-50 border-brand-500 text-brand-700'
+                              : 'bg-white border-slate-200 text-slate-600 hover:border-slate-300'
                           }`}
                         >
                           {cabinLabel(c)}
@@ -476,9 +501,9 @@ export const FlightSearchBar: React.FC<FlightSearchBarProps> = ({
                   <button
                     type="button"
                     onClick={() => setOpenDropdown(null)}
-                    className="w-full rounded-xl bg-amber-400 py-2 text-xs font-extrabold text-slate-950 hover:bg-amber-300 transition-colors"
+                    className="w-full rounded-lg bg-brand-600 py-2 text-sm font-semibold text-white hover:bg-brand-700 transition-colors"
                   >
-                    {lang === 'ar' ? 'تأكيد' : 'Done'}
+                    {lang === 'ar' ? 'تم' : 'Done'}
                   </button>
                 </motion.div>
               )}
@@ -486,15 +511,22 @@ export const FlightSearchBar: React.FC<FlightSearchBarProps> = ({
           </div>
 
           {/* Search Submit Button */}
-          <div className="md:col-span-2">
+          <div className="lg:col-span-2 min-w-0">
             <button
               type="submit"
               disabled={isSearching}
-              className="group relative overflow-hidden w-full h-full min-h-[58px] rounded-2xl bg-gradient-to-r from-amber-300 via-amber-400 to-yellow-400 text-slate-950 font-black text-sm shadow-[0_12px_32px_-8px_rgba(245,158,11,0.65)] hover:shadow-[0_16px_40px_-8px_rgba(245,158,11,0.85)] transition-all active:scale-[0.98] flex items-center justify-center gap-2 px-4"
+              className="btn-primary w-full h-full min-h-[56px] rounded-xl px-5 text-base shadow-sm disabled:cursor-wait disabled:opacity-80"
             >
-              <span className="pointer-events-none absolute inset-0 -translate-x-full bg-gradient-to-r from-transparent via-white/40 to-transparent group-hover:animate-shimmer-sweep" />
-              <Search className={`h-4 w-4 ${isSearching ? 'animate-spin' : ''}`} />
-              <span>{lang === 'ar' ? 'ابحث وقارن' : 'Compare Now'}</span>
+              <Search className={`h-5 w-5 ${isSearching ? 'animate-pulse' : ''}`} />
+              <span>
+                {isSearching
+                  ? lang === 'ar'
+                    ? 'جارٍ البحث…'
+                    : 'Searching…'
+                  : lang === 'ar'
+                  ? 'بحث'
+                  : 'Search'}
+              </span>
             </button>
           </div>
         </div>

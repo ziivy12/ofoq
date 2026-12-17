@@ -36,45 +36,49 @@ export const SavedHubDrawer: React.FC<SavedHubDrawerProps> = ({
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
+          transition={{ duration: 0.2 }}
           onClick={onClose}
-          className="fixed inset-0 z-50 bg-slate-950/75 backdrop-blur-sm flex justify-end"
+          className="fixed inset-0 z-50 bg-ink/50 flex justify-end"
         >
           <motion.div
             initial={{ x: lang === 'ar' ? -360 : 360 }}
             animate={{ x: 0 }}
             exit={{ x: lang === 'ar' ? -360 : 360 }}
-            transition={{ type: 'spring', stiffness: 300, damping: 30 }}
+            transition={{ type: 'tween', ease: 'easeOut', duration: 0.25 }}
             onClick={(e) => e.stopPropagation()}
-            className="w-full max-w-md h-full glass-panel border-s border-slate-700/60 p-5 overflow-y-auto space-y-6"
+            className="w-full max-w-md h-full bg-white border-s border-slate-200 shadow-[var(--shadow-float)] p-5 overflow-y-auto space-y-6"
           >
-            <div className="flex items-center justify-between border-b border-slate-800 pb-4">
-              <h3 className="text-lg font-black text-white flex items-center gap-2">
-                <Bookmark className="h-5 w-5 text-amber-400" />
-                {lang === 'ar' ? 'رحلاتي وتنبيهات الأسعار' : 'My Trips & Price Alerts'}
+            <div className="flex items-center justify-between gap-3 border-b border-slate-200 pb-4">
+              <h3 className="text-lg font-bold text-ink flex items-center gap-2 min-w-0">
+                <Bookmark className="h-5 w-5 text-brand-600 shrink-0" />
+                <span className="truncate">
+                  {lang === 'ar' ? 'رحلاتي وتنبيهات الأسعار' : 'My trips & price alerts'}
+                </span>
               </h3>
               <button
                 type="button"
                 onClick={onClose}
-                className="h-8 w-8 rounded-full bg-slate-800 text-slate-300 hover:text-white flex items-center justify-center"
+                aria-label={lang === 'ar' ? 'إغلاق' : 'Close'}
+                className="h-9 w-9 shrink-0 rounded-lg text-slate-500 hover:bg-slate-100 hover:text-ink flex items-center justify-center transition-colors"
               >
                 <X className="h-4 w-4" />
               </button>
             </div>
 
-            {/* Saved Trip Plans */}
+            {/* Saved trip plans */}
             <div className="space-y-3">
-              <div className="text-xs font-extrabold text-blue-300 flex items-center gap-1.5">
-                <Compass className="h-4 w-4" />
+              <div className="text-sm font-semibold text-ink flex items-center gap-1.5">
+                <Compass className="h-4 w-4 text-brand-600" />
                 {lang === 'ar'
                   ? `خطط الرحلات المحفوظة (${savedPlans.length})`
-                  : `Saved A-to-Z Trip Plans (${savedPlans.length})`}
+                  : `Saved trip plans (${savedPlans.length})`}
               </div>
 
               {savedPlans.length === 0 ? (
-                <div className="rounded-2xl bg-slate-900/60 border border-slate-800 p-4 text-xs text-slate-400 text-center">
+                <div className="rounded-xl bg-slate-50 border border-slate-200 p-4 text-sm text-slate-500 text-center">
                   {lang === 'ar'
-                    ? 'لم تحفظ أي خطة رحلة بعد — اضغط "حفظ الرحلة" من مخطط الرحلات لتجدها هنا دائماً!'
-                    : 'No saved trips yet — hit "Save Trip" inside the A-to-Z planner!'}
+                    ? 'لم تحفظ أي خطة رحلة بعد. اضغط "حفظ الرحلة" في مخطط الرحلة لتظهر هنا.'
+                    : 'No saved trips yet. Use "Save trip" in the Trip planner to keep one here.'}
                 </div>
               ) : (
                 savedPlans.map((p) => {
@@ -83,15 +87,15 @@ export const SavedHubDrawer: React.FC<SavedHubDrawerProps> = ({
                   return (
                     <div
                       key={p.id}
-                      className="rounded-2xl bg-slate-900/80 border border-slate-800 p-3.5 flex items-center justify-between gap-3"
+                      className="rounded-xl bg-white border border-slate-200 shadow-[var(--shadow-card)] p-3.5 flex items-center justify-between gap-3"
                     >
                       <div className="min-w-0">
-                        <div className="text-sm font-extrabold text-white truncate">
+                        <div className="text-sm font-semibold text-ink truncate">
                           {lang === 'ar'
                             ? `رحلة ${dest?.cityAr} (${p.daysCount} أيام)`
-                            : `${dest?.cityEn} Trip (${p.daysCount} Days)`}
+                            : `${dest?.cityEn} trip (${p.daysCount} days)`}
                         </div>
-                        <div className="text-[11px] text-slate-400 font-latin">
+                        <div className="text-xs text-slate-500 font-latin">
                           {p.startDate} • {formatMoney(b.grandTotal, currency, lang)}
                         </div>
                       </div>
@@ -102,14 +106,15 @@ export const SavedHubDrawer: React.FC<SavedHubDrawerProps> = ({
                             onLoadPlan(p);
                             onClose();
                           }}
-                          className="rounded-lg bg-amber-400 px-3 py-1.5 text-[11px] font-black text-slate-950"
+                          className="rounded-lg bg-brand-600 hover:bg-brand-700 px-3 py-1.5 text-xs font-semibold text-white transition-colors"
                         >
                           {lang === 'ar' ? 'فتح' : 'Open'}
                         </button>
                         <button
                           type="button"
                           onClick={() => onDeletePlan(p.id)}
-                          className="h-7 w-7 rounded-lg bg-slate-800 text-slate-400 hover:text-rose-400 flex items-center justify-center"
+                          aria-label={lang === 'ar' ? 'حذف' : 'Delete'}
+                          className="h-8 w-8 rounded-lg text-slate-400 hover:bg-rose-50 hover:text-rose-600 flex items-center justify-center transition-colors"
                         >
                           <Trash2 className="h-3.5 w-3.5" />
                         </button>
@@ -120,20 +125,20 @@ export const SavedHubDrawer: React.FC<SavedHubDrawerProps> = ({
               )}
             </div>
 
-            {/* Active Price Drop Alerts */}
+            {/* Active price alerts */}
             <div className="space-y-3">
-              <div className="text-xs font-extrabold text-amber-300 flex items-center gap-1.5">
-                <Bell className="h-4 w-4" />
+              <div className="text-sm font-semibold text-ink flex items-center gap-1.5">
+                <Bell className="h-4 w-4 text-brand-600" />
                 {lang === 'ar'
                   ? `تنبيهات انخفاض الأسعار (${alerts.length})`
-                  : `Active Fare Alerts (${alerts.length})`}
+                  : `Price alerts (${alerts.length})`}
               </div>
 
               {alerts.length === 0 ? (
-                <div className="rounded-2xl bg-slate-900/60 border border-slate-800 p-4 text-xs text-slate-400 text-center">
+                <div className="rounded-xl bg-slate-50 border border-slate-200 p-4 text-sm text-slate-500 text-center">
                   {lang === 'ar'
-                    ? 'فعّل تنبيه السعر لأي مسار طيران وسنراقب لك أرخص هبوط في الأسعار.'
-                    : 'Activate a price drop alert on any route to track deals.'}
+                    ? 'فعّل تنبيه السعر لأي مسار وسنُعلمك عند انخفاض السعر.'
+                    : 'Turn on a price alert for any route and we’ll let you know when fares drop.'}
                 </div>
               ) : (
                 alerts.map((al) => {
@@ -142,26 +147,29 @@ export const SavedHubDrawer: React.FC<SavedHubDrawerProps> = ({
                   return (
                     <div
                       key={al.id}
-                      className="rounded-2xl bg-slate-900/80 border border-amber-400/30 p-3.5 flex items-center justify-between gap-3"
+                      className="rounded-xl bg-white border border-slate-200 shadow-[var(--shadow-card)] p-3.5 flex items-center justify-between gap-3"
                     >
-                      <div>
-                        <div className="text-xs font-extrabold text-white">
+                      <div className="min-w-0">
+                        <div className="text-sm font-semibold text-ink truncate">
                           {lang === 'ar'
                             ? `${o?.cityAr} ← ${d?.cityAr}`
                             : `${o?.cityEn} → ${d?.cityEn}`}{' '}
-                          <span className="font-latin text-amber-300">
+                          <span className="font-latin text-xs font-medium text-slate-500">
                             ({al.originCode}-{al.destinationCode})
                           </span>
                         </div>
-                        <div className="text-[11px] text-amber-300 font-latin mt-0.5">
+                        <div className="text-xs text-slate-600 font-latin mt-0.5">
                           {lang === 'ar' ? 'السعر المستهدف:' : 'Target:'}{' '}
-                          {formatMoney(al.targetPriceSar, currency, lang)}
+                          <span className="font-semibold text-brand-700">
+                            {formatMoney(al.targetPriceSar, currency, lang)}
+                          </span>
                         </div>
                       </div>
                       <button
                         type="button"
                         onClick={() => onDeleteAlert(al.id)}
-                        className="h-7 w-7 rounded-lg bg-slate-800 text-slate-400 hover:text-rose-400 flex items-center justify-center"
+                        aria-label={lang === 'ar' ? 'حذف' : 'Delete'}
+                        className="h-8 w-8 shrink-0 rounded-lg text-slate-400 hover:bg-rose-50 hover:text-rose-600 flex items-center justify-center transition-colors"
                       >
                         <Trash2 className="h-3.5 w-3.5" />
                       </button>
