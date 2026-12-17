@@ -1,0 +1,195 @@
+@import "tailwindcss";
+
+@layer base {
+  :root {
+    --font-ar: 'Cairo', 'IBM Plex Sans Arabic', system-ui, -apple-system, sans-serif;
+    --font-en: 'Outfit', 'Cairo', system-ui, -apple-system, sans-serif;
+    color-scheme: dark;
+  }
+
+  html {
+    scroll-behavior: smooth;
+    font-family: var(--font-ar);
+    background-color: #030712;
+    color: #f1f5f9;
+  }
+
+  html[lang="en"] {
+    font-family: var(--font-en);
+  }
+
+  body {
+    overflow-x: hidden;
+    background:
+      radial-gradient(ellipse 90% 55% at 50% -10%, rgba(16, 185, 129, 0.14), transparent 65%),
+      radial-gradient(ellipse 65% 45% at 90% 25%, rgba(14, 165, 233, 0.12), transparent 60%),
+      radial-gradient(ellipse 55% 45% at 10% 70%, rgba(245, 183, 73, 0.07), transparent 60%),
+      #030712;
+    min-height: 100vh;
+  }
+}
+
+/* Custom sleek scrollbars */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+::-webkit-scrollbar-track {
+  background: rgba(15, 23, 42, 0.7);
+}
+::-webkit-scrollbar-thumb {
+  background: linear-gradient(180deg, rgba(16, 185, 129, 0.5), rgba(56, 189, 248, 0.5));
+  border-radius: 9999px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: linear-gradient(180deg, rgba(16, 185, 129, 0.85), rgba(56, 189, 248, 0.85));
+}
+
+/* Glassmorphism surfaces */
+.glass-panel {
+  background: linear-gradient(145deg, rgba(13, 22, 42, 0.78), rgba(7, 13, 28, 0.88));
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  border: 1px solid rgba(148, 163, 184, 0.14);
+  box-shadow:
+    0 24px 60px -15px rgba(0, 0, 0, 0.65),
+    inset 0 1px 0 0 rgba(255, 255, 255, 0.06);
+}
+
+.glass-card {
+  background: linear-gradient(160deg, rgba(15, 25, 48, 0.72), rgba(8, 14, 30, 0.84));
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  border: 1px solid rgba(148, 163, 184, 0.12);
+  box-shadow: 0 12px 32px -12px rgba(0, 0, 0, 0.55);
+}
+
+.glass-card-hover {
+  transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1),
+    border-color 0.3s ease,
+    box-shadow 0.3s ease;
+}
+.glass-card-hover:hover {
+  border-color: rgba(16, 185, 129, 0.42);
+  box-shadow:
+    0 20px 45px -15px rgba(16, 185, 129, 0.22),
+    0 0 0 1px rgba(16, 185, 129, 0.16);
+}
+
+/* Luminous gradient text */
+.text-gradient-aurora {
+  background: linear-gradient(110deg, #ffffff 0%, #a7f3d0 38%, #34d399 68%, #38bdf8 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.text-gradient-gold {
+  background: linear-gradient(110deg, #fef08a 0%, #fbbf24 50%, #f59e0b 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+/* 3D Perspective utilities */
+.perspective-1200 {
+  perspective: 1200px;
+}
+.preserve-3d {
+  transform-style: preserve-3d;
+}
+.backface-hidden {
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+}
+
+/* Subtle radar scan & shimmer */
+@keyframes shimmer-sweep {
+  0% {
+    transform: translateX(-120%);
+  }
+  100% {
+    transform: translateX(220%);
+  }
+}
+
+.animate-shimmer-sweep {
+  animation: shimmer-sweep 2.4s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+}
+
+@keyframes float-slow {
+  0%, 100% {
+    transform: translateY(0px);
+  }
+  50% {
+    transform: translateY(-8px);
+  }
+}
+
+.animate-float-slow {
+  animation: float-slow 6s ease-in-out infinite;
+}
+
+@keyframes pulse-ring {
+  0% {
+    transform: scale(0.92);
+    opacity: 0.7;
+  }
+  70% {
+    transform: scale(1.45);
+    opacity: 0;
+  }
+  100% {
+    transform: scale(1.45);
+    opacity: 0;
+  }
+}
+
+.animate-pulse-ring {
+  animation: pulse-ring 2.2s cubic-bezier(0.215, 0.61, 0.355, 1) infinite;
+}
+
+/* Latin tabular numerals for prices, times, airport codes */
+.font-latin {
+  font-family: 'Outfit', system-ui, sans-serif;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Custom Range Slider */
+input[type="range"].ofoq-range {
+  -webkit-appearance: none;
+  appearance: none;
+  background: rgba(51, 65, 85, 0.6);
+  height: 6px;
+  border-radius: 9999px;
+  outline: none;
+}
+input[type="range"].ofoq-range::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 18px;
+  height: 18px;
+  border-radius: 9999px;
+  background: linear-gradient(135deg, #34d399, #0ea5e9);
+  border: 2px solid #030712;
+  cursor: pointer;
+  box-shadow: 0 0 12px rgba(16, 185, 129, 0.6);
+}
+
+/* Print Styles for A-to-Z Trip Itinerary Export */
+@media print {
+  body {
+    background: #ffffff !important;
+    color: #0f172a !important;
+  }
+  .no-print {
+    display: none !important;
+  }
+  .glass-panel,
+  .glass-card {
+    background: #ffffff !important;
+    border: 1px solid #cbd5e1 !important;
+    box-shadow: none !important;
+    color: #0f172a !important;
+  }
+}
